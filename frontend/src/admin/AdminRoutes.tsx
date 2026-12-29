@@ -1,3 +1,4 @@
+import { AdminLaunchPage } from './AdminLaunchPage';
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLoginPage } from './AdminLoginPage';
@@ -132,6 +133,7 @@ export default function AdminRoutes() {
             />
           }
         />
+        <Route path="launch" element={<AdminRoleGate roles={['SUPER_ADMIN','EDITOR']}><AdminLaunchPage /></AdminRoleGate>} />
         <Route path="inbox" element={<AdminInboxPage />} />
         <Route path="media" element={<AdminMediaPage />} />
         <Route path="settings" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminSettingsUsersPage /></AdminRoleGate>} />

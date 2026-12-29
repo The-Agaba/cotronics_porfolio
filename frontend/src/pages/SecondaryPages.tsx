@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { publicApi } from '../api/client';
 import { SiteBundle } from '../types/site';
 import { Navbar } from '../components/Navbar';
@@ -115,61 +115,7 @@ export const ContactPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => (
   </>
 );
 
-export const ComingSoonPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
-  const [timeLeft, setTimeLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
-  const [email, setEmail] = useState('');
-  const [msg, setMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    const target = new Date('2027-06-10T00:00:00Z').getTime();
-    const tick = () => {
-      const diff = Math.max(target - Date.now(), 0);
-      setTimeLeft({
-        d: Math.floor(diff / 86400000),
-        h: Math.floor((diff / 3600000) % 24),
-        m: Math.floor((diff / 60000) % 60),
-        s: Math.floor((diff / 1000) % 60),
-      });
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const res = await publicApi.subscribeNewsletter(email);
-      setMsg(res.message);
-      setEmail('');
-    } catch {
-      setMsg('We could not subscribe you. Please try again.');
-    }
-  };
-
-  return (
-    <div className="min-vh-100 d-flex align-items-center justify-content-center text-white text-center px-3" style={{ background: 'var(--hero-gradient)' }}>
-      <div style={{ maxWidth: 640 }}>
-        {bundle.branding.logoLightUrl && <img src={bundle.branding.logoLightUrl} alt="CO-TRONICS" style={{ height: 64, marginBottom: 24 }} />}
-        <h1 className="text-white mb-3">Our New Platform Is Launching Soon</h1>
-        <p className="text-white-50 mb-4">{bundle.company.tagline}</p>
-        <div className="d-flex justify-content-center gap-3 mb-4 launch-countdown">
-          {[['Days', timeLeft.d], ['Hours', timeLeft.h], ['Minutes', timeLeft.m], ['Seconds', timeLeft.s]].map(([lbl, v]) => (
-            <div key={String(lbl)} className="p-3 rounded" style={{ background: 'rgba(255,255,255,0.1)', minWidth: 80 }}>
-              <div className="fs-2 fw-bold">{v}</div>
-              <div className="small text-warning">{lbl}</div>
-            </div>
-          ))}
-        </div>
-        <form onSubmit={submit} className="signup-form d-flex gap-2 justify-content-center">
-          <input type="email" autoComplete="email" aria-label="Email address" required className="form-control" placeholder="Enter Your Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <RippleButton type="submit">Notify Me</RippleButton>
-        </form>
-        {msg && <div className="mt-3 text-warning">{msg}</div>}
-      </div>
-    </div>
-  );
-};
+export { ComingSoonPage } from '../components/Launch';
 
 export const LegalPage: React.FC<{ bundle: SiteBundle; docType: 'PRIVACY_POLICY' | 'TERMS_CONDITIONS' }> = ({ bundle, docType }) => {
   const doc = bundle.legal?.[docType];

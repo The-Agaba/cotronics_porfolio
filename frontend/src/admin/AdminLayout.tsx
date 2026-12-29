@@ -21,6 +21,7 @@ const NAV_LINKS: Array<{ to: string; label: string; icon: string; roles: AdminUs
   { to: '/admin/team', label: 'Team Members', icon: 'bi-people', roles: ['SUPER_ADMIN', 'EDITOR'] },
   { to: '/admin/testimonials', label: 'Testimonials', icon: 'bi-chat-quote', roles: ['SUPER_ADMIN', 'EDITOR'] },
   { to: '/admin/blog', label: 'Blog, FAQs & Events', icon: 'bi-journal-text', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/admin/launch', label: 'Coming soon', icon: 'bi-calendar-event', roles: ['SUPER_ADMIN','EDITOR'] },
   { to: '/admin/inbox', label: 'Messages & Newsletter', icon: 'bi-envelope', roles: ['SUPER_ADMIN', 'EDITOR', 'VIEWER'] },
   { to: '/admin/media', label: 'Media Library', icon: 'bi-images', roles: ['SUPER_ADMIN', 'EDITOR'] },
   { to: '/admin/settings', label: 'SEO, Legal & Users', icon: 'bi-shield-lock', roles: ['SUPER_ADMIN'] },

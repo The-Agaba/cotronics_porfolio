@@ -36,6 +36,9 @@ class CotronicsApiIntegrationTest {
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("app.mail.enabled", () -> "true");
+        registry.add("app.mail.initial-delay", () -> "3600000");
+        registry.add("spring.mail.host", () -> "mail.test");
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -45,6 +48,50 @@ class CotronicsApiIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private org.springframework.mail.javamail.JavaMailSender sender;
+
+    @Autowired private tz.co.cotronics.launch.LaunchNotifications delivery;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate db;
+
+    @Test
+    @WithMockUser(roles = "SUPER_ADMIN")
+    void launchEditsRescheduleOneOptInAndDeliverOnce() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String path = "/api/admin/launch";
+        var current = mapper.readTree(mockMvc.perform(get("/api/public/launch")).andReturn().getResponse().getContentAsString());
+        String upcoming = """
+            {"heading":"Device","description":"New release","arrivesAt":"2099-01-01T00:00:00Z","revision":%d}
+            """.formatted(current.get("revision").asLong());
+        var first = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path)
+            .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(upcoming)).andExpect(status().isOk()).andReturn();
+        var active = mapper.readTree(first.getResponse().getContentAsString());
+        for (int i=0;i<2;i++) mockMvc.perform(post("/api/public/launch/notify").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"email\":\"reader@example.org\",\"campaign\":\"" + active.get("campaign").asText() + "\"}"))
+            .andExpect(status().isOk());
+        delivery.sendDue();
+        org.mockito.Mockito.verifyNoInteractions(sender);
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path)
+            .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(upcoming)).andExpect(status().isBadRequest());
+        String arrived = """
+            {"heading":"Device","description":"New release","arrivesAt":"2020-01-01T00:00:00Z","revision":%d}
+            """.formatted(active.get("revision").asLong());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path)
+            .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(arrived)).andExpect(status().isOk());
+        delivery.sendDue();
+        delivery.sendDue();
+        org.mockito.Mockito.verify(sender).send(org.mockito.ArgumentMatchers.any(org.springframework.mail.SimpleMailMessage.class));
+        org.junit.jupiter.api.Assertions.assertEquals(1,db.queryForObject("select count(*) from launch",Integer.class));
+        org.junit.jupiter.api.Assertions.assertEquals(0,db.queryForObject("select count(*) from launch_alert",Integer.class));
+    }
+
+    @Test
+    @WithMockUser(roles = "VIEWER")
+    void viewerCannotScheduleLaunch() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/admin/launch")
+            .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
+    }
 
     @MockitoBean
     private WebsitePreview previews;

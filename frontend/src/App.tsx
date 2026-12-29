@@ -1,3 +1,4 @@
+import { LaunchReminder } from './components/Launch';
 import React from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -63,6 +64,7 @@ const PublicRoutes: React.FC = () => {
   return (
     <>
       <PublicMetadata bundle={bundle} />
+      <LaunchReminder />
       <Preloader logoUrl={bundle.branding.logoLightUrl} />
       <Routes>
         <Route path="/" element={<HomePage bundle={bundle} variant={1} />} />
