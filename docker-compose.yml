@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-cotronics}
+      POSTGRES_USER: ${DB_USER:-cotronics}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cotronics}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-cotronics} -d ${DB_NAME:-cotronics}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-cotronics}
+      DB_USER: ${DB_USER:-cotronics}
+      DB_PASSWORD: ${DB_PASSWORD:-cotronics}
+      ADMIN_SEED_EMAIL: ${ADMIN_SEED_EMAIL}
+      ADMIN_SEED_PASSWORD: ${ADMIN_SEED_PASSWORD}
+      ADMIN_SEED_NAME: ${ADMIN_SEED_NAME:-CO-TRONICS Super Admin}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      ADMIN_MAIL_ENABLED: ${ADMIN_MAIL_ENABLED:-false}
+      ADMIN_MAIL_FROM: ${ADMIN_MAIL_FROM:-no-reply@co-tronicstechnology.co.tz}
+      MAIL_HEALTH_ENABLED: ${MAIL_HEALTH_ENABLED:-false}
+      MEDIA_STORAGE_DIR: /app/uploads
+      MEDIA_SEED_DIR: /app/media/seed
+    volumes:
+      - uploads_data:/app/uploads
+      - ./media/seed:/app/media/seed:ro
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
+  uploads_data:

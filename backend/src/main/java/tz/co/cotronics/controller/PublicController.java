@@ -1,0 +1,446 @@
+package tz.co.cotronics.controller;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.springframework.core.io.Resource;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import tz.co.cotronics.config.RateLimitService;
+import tz.co.cotronics.entity.*;
+import tz.co.cotronics.repository.*;
+import tz.co.cotronics.security.HtmlSanitizerService;
+import tz.co.cotronics.storage.StorageService;
+
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/public")
+public class PublicController {
+
+    private final CompanyProfileRepository companyRepo;
+    private final BrandingSettingsRepository brandingRepo;
+    private final ContactInfoRepository contactRepo;
+    private final SocialLinkRepository socialRepo;
+    private final NavigationItemRepository navRepo;
+    private final PageSectionRepository sectionRepo;
+    private final HeroSlideRepository heroRepo;
+    private final ServiceItemRepository serviceRepo;
+    private final PortfolioCategoryRepository portfolioCatRepo;
+    private final PortfolioItemRepository portfolioRepo;
+    private final PricingPlanRepository pricingRepo;
+    private final TeamMemberRepository teamRepo;
+    private final TestimonialRepository testimonialRepo;
+    private final PartnerRepository partnerRepo;
+    private final StatisticItemRepository statRepo;
+    private final FaqItemRepository faqRepo;
+    private final BlogCategoryRepository blogCatRepo;
+    private final BlogPostRepository blogPostRepo;
+    private final BlogCommentRepository blogCommentRepo;
+    private final CareerOpeningRepository careerRepo;
+    private final EventItemRepository eventRepo;
+    private final SeoMetadataRepository seoRepo;
+    private final LegalDocumentRepository legalRepo;
+    private final SiteSettingRepository settingRepo;
+    private final MediaAssetRepository mediaRepo;
+    private final InquiryRepository inquiryRepo;
+    private final NewsletterSubscriberRepository newsletterRepo;
+    private final StorageService storageService;
+    private final RateLimitService rateLimitService;
+    private final HtmlSanitizerService sanitizer;
+
+    public PublicController(CompanyProfileRepository companyRepo, BrandingSettingsRepository brandingRepo,
+                            ContactInfoRepository contactRepo, SocialLinkRepository socialRepo,
+                            NavigationItemRepository navRepo, PageSectionRepository sectionRepo,
+                            HeroSlideRepository heroRepo, ServiceItemRepository serviceRepo,
+                            PortfolioCategoryRepository portfolioCatRepo, PortfolioItemRepository portfolioRepo,
+                            PricingPlanRepository pricingRepo, TeamMemberRepository teamRepo,
+                            TestimonialRepository testimonialRepo, PartnerRepository partnerRepo,
+                            StatisticItemRepository statRepo, FaqItemRepository faqRepo,
+                            BlogCategoryRepository blogCatRepo, BlogPostRepository blogPostRepo,
+                            BlogCommentRepository blogCommentRepo, CareerOpeningRepository careerRepo,
+                            EventItemRepository eventRepo, SeoMetadataRepository seoRepo,
+                            LegalDocumentRepository legalRepo, SiteSettingRepository settingRepo,
+                            MediaAssetRepository mediaRepo, InquiryRepository inquiryRepo,
+                            NewsletterSubscriberRepository newsletterRepo, StorageService storageService,
+                            RateLimitService rateLimitService, HtmlSanitizerService sanitizer) {
+        this.companyRepo = companyRepo;
+        this.brandingRepo = brandingRepo;
+        this.contactRepo = contactRepo;
+        this.socialRepo = socialRepo;
+        this.navRepo = navRepo;
+        this.sectionRepo = sectionRepo;
+        this.heroRepo = heroRepo;
+        this.serviceRepo = serviceRepo;
+        this.portfolioCatRepo = portfolioCatRepo;
+        this.portfolioRepo = portfolioRepo;
+        this.pricingRepo = pricingRepo;
+        this.teamRepo = teamRepo;
+        this.testimonialRepo = testimonialRepo;
+        this.partnerRepo = partnerRepo;
+        this.statRepo = statRepo;
+        this.faqRepo = faqRepo;
+        this.blogCatRepo = blogCatRepo;
+        this.blogPostRepo = blogPostRepo;
+        this.blogCommentRepo = blogCommentRepo;
+        this.careerRepo = careerRepo;
+        this.eventRepo = eventRepo;
+        this.seoRepo = seoRepo;
+        this.legalRepo = legalRepo;
+        this.settingRepo = settingRepo;
+        this.mediaRepo = mediaRepo;
+        this.inquiryRepo = inquiryRepo;
+        this.newsletterRepo = newsletterRepo;
+        this.storageService = storageService;
+        this.rateLimitService = rateLimitService;
+        this.sanitizer = sanitizer;
+    }
+
+    @GetMapping("/site-bundle")
+    public Map<String, Object> siteBundle() {
+        Map<Long, String> mediaUrls = mediaRepo.findAll().stream()
+            .filter(m -> m.getDeletedAt() == null)
+            .collect(Collectors.toMap(MediaAsset::getId, MediaAsset::getPublicUrl, (a, b) -> a));
+
+        CompanyProfile company = companyRepo.findAll().stream().findFirst().orElse(null);
+        BrandingSettings branding = brandingRepo.findAll().stream().findFirst().orElse(null);
+        ContactInfo contact = contactRepo.findAll().stream().findFirst().orElse(null);
+
+        Map<String, Object> brandingDto = new LinkedHashMap<>();
+        if (branding != null) {
+            brandingDto.put("logoLightUrl", mediaUrls.getOrDefault(branding.getLogoLightId(), ""));
+            brandingDto.put("logoDarkUrl", mediaUrls.getOrDefault(branding.getLogoDarkId(), ""));
+            brandingDto.put("faviconUrl", mediaUrls.getOrDefault(branding.getFaviconId(), ""));
+            brandingDto.put("primaryColor", branding.getPrimaryColor());
+            brandingDto.put("secondaryColor", branding.getSecondaryColor());
+            brandingDto.put("accentColor", branding.getAccentColor());
+            brandingDto.put("heroGradient", branding.getHeroGradient());
+            brandingDto.put("textHeadingColor", branding.getTextHeadingColor());
+            brandingDto.put("textBodyColor", branding.getTextBodyColor());
+            brandingDto.put("bgLightColor", branding.getBgLightColor());
+        }
+
+        boolean maintenanceMode = settingRepo.findBySettingKey("maintenance_mode")
+            .map(s -> "true".equalsIgnoreCase(s.getSettingValue())).orElse(false);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("company", company);
+        result.put("branding", brandingDto);
+        result.put("contact", contact);
+        result.put("socialLinks", socialRepo.findByVisibleTrueOrderBySortOrderAsc());
+        result.put("navigation", navRepo.findByVisibleTrueOrderByLocationAscSortOrderAsc());
+        result.put("sections", sectionRepo.findByPageSlugAndVisibleTrueOrderBySortOrderAsc("home").stream()
+            .map(s -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("sectionKey", s.getSectionKey());
+                m.put("eyebrow", s.getEyebrow());
+                m.put("title", s.getTitle());
+                m.put("subtitle", s.getSubtitle());
+                m.put("description", s.getDescription());
+                m.put("contentJson", s.getContentJson());
+                m.put("mediaUrl", mediaUrls.getOrDefault(s.getMediaId(), ""));
+                m.put("sortOrder", s.getSortOrder());
+                return m;
+            }).toList());
+        result.put("heroSlides", heroRepo.findByActiveTrueOrderBySortOrderAsc().stream()
+            .map(h -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("id", h.getId());
+                m.put("variant", h.getVariant());
+                m.put("eyebrow", h.getEyebrow());
+                m.put("heading", h.getHeading());
+                m.put("subheading", h.getSubheading());
+                m.put("ctaPrimaryText", h.getCtaPrimaryText());
+                m.put("ctaPrimaryUrl", h.getCtaPrimaryUrl());
+                m.put("ctaSecondaryText", h.getCtaSecondaryText());
+                m.put("ctaSecondaryUrl", h.getCtaSecondaryUrl());
+                m.put("videoUrl", h.getVideoUrl());
+                m.put("mediaUrl", mediaUrls.getOrDefault(h.getMediaId(), ""));
+                return m;
+            }).toList());
+        result.put("services", serviceRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED").stream()
+            .map(s -> mapService(s, mediaUrls)).toList());
+        result.put("portfolioCategories", portfolioCatRepo.findAllByOrderBySortOrderAsc());
+        result.put("portfolio", portfolioRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED").stream()
+            .map(p -> mapPortfolio(p, mediaUrls)).toList());
+        result.put("pricing", pricingRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED"));
+        result.put("team", teamRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED").stream()
+            .map(t -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("id", t.getId());
+                m.put("name", t.getName());
+                m.put("role", t.getRole());
+                m.put("bio", t.getBio());
+                m.put("socialJson", t.getSocialJson());
+                m.put("photoUrl", mediaUrls.getOrDefault(t.getPhotoId(), ""));
+                return m;
+            }).toList());
+        result.put("testimonials", testimonialRepo.findByDeletedAtIsNullAndApprovedTrueOrderBySortOrderAsc().stream()
+            .map(t -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("id", t.getId());
+                m.put("authorName", t.getAuthorName());
+                m.put("role", t.getRole());
+                m.put("company", t.getCompany());
+                m.put("quote", t.getQuote());
+                m.put("rating", t.getRating());
+                m.put("photoUrl", mediaUrls.getOrDefault(t.getPhotoId(), ""));
+                return m;
+            }).toList());
+        result.put("partners", partnerRepo.findByVisibleTrueOrderBySortOrderAsc().stream()
+            .map(p -> Map.of(
+                "id", p.getId(),
+                "name", p.getName(),
+                "websiteUrl", p.getWebsiteUrl() != null ? p.getWebsiteUrl() : "#",
+                "logoUrl", mediaUrls.getOrDefault(p.getLogoId(), "")
+            )).toList());
+        result.put("statistics", statRepo.findByVisibleTrueOrderBySortOrderAsc());
+        result.put("faqs", faqRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED"));
+        result.put("blogCategories", blogCatRepo.findAll());
+        result.put("blogPosts", blogPostRepo.findByDeletedAtIsNullAndStatusOrderByPublishedAtDesc("PUBLISHED").stream()
+            .map(b -> mapBlogPost(b, mediaUrls)).toList());
+        result.put("careers", careerRepo.findByDeletedAtIsNullAndStatusOrderByCreatedAtDesc("PUBLISHED"));
+        result.put("events", eventRepo.findByDeletedAtIsNullAndStatusOrderByEventDateDesc("PUBLISHED").stream()
+            .map(e -> Map.of(
+                "id", e.getId(),
+                "title", e.getTitle(),
+                "eventDate", e.getEventDate() != null ? e.getEventDate().toString() : "",
+                "venue", e.getVenue() != null ? e.getVenue() : "",
+                "description", e.getDescription(),
+                "mediaUrl", mediaUrls.getOrDefault(e.getMediaId(), "")
+            )).toList());
+        result.put("seo", seoRepo.findAll().stream().collect(Collectors.toMap(SeoMetadata::getPageSlug, Function.identity(), (a, b) -> a)));
+        result.put("legal", legalRepo.findAll().stream().collect(Collectors.toMap(LegalDocument::getDocType, Function.identity(), (a, b) -> a)));
+        result.put("maintenanceMode", maintenanceMode);
+        return result;
+    }
+
+    @GetMapping("/services/{slug}")
+    public Map<String, Object> serviceDetail(@PathVariable String slug) {
+        ServiceItem s = serviceRepo.findBySlugAndDeletedAtIsNull(slug)
+            .filter(item -> "PUBLISHED".equals(item.getStatus()))
+            .orElseThrow(() -> new ResourceNotFoundException("Service not found"));
+        Map<Long, String> mediaUrls = mediaRepo.findAll().stream()
+            .collect(Collectors.toMap(MediaAsset::getId, MediaAsset::getPublicUrl, (a, b) -> a));
+        return mapService(s, mediaUrls);
+    }
+
+    @GetMapping("/portfolio/{slug}")
+    public Map<String, Object> portfolioDetail(@PathVariable String slug) {
+        PortfolioItem p = portfolioRepo.findBySlugAndDeletedAtIsNull(slug)
+            .filter(item -> "PUBLISHED".equals(item.getStatus()))
+            .orElseThrow(() -> new ResourceNotFoundException("Portfolio item not found"));
+        Map<Long, String> mediaUrls = mediaRepo.findAll().stream()
+            .collect(Collectors.toMap(MediaAsset::getId, MediaAsset::getPublicUrl, (a, b) -> a));
+        return mapPortfolio(p, mediaUrls);
+    }
+
+    @GetMapping("/posts")
+    public Map<String, Object> posts(@RequestParam(required = false) String q,
+                                     @RequestParam(defaultValue = "0") int page,
+                                     @RequestParam(defaultValue = "9") int size) {
+        var pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 50));
+        var result = (q != null && !q.isBlank())
+            ? blogPostRepo.findByDeletedAtIsNullAndStatusAndTitleContainingIgnoreCaseOrderByPublishedAtDesc("PUBLISHED", q.trim(), pageable)
+            : blogPostRepo.findByDeletedAtIsNullAndStatusOrderByPublishedAtDesc("PUBLISHED", pageable);
+        Map<Long, String> mediaUrls = mediaRepo.findAll().stream()
+            .collect(Collectors.toMap(MediaAsset::getId, MediaAsset::getPublicUrl, (a, b) -> a));
+        return Map.of(
+            "items", result.getContent().stream().map(b -> mapBlogPost(b, mediaUrls)).toList(),
+            "page", result.getNumber(),
+            "totalPages", result.getTotalPages(),
+            "totalItems", result.getTotalElements()
+        );
+    }
+
+    @GetMapping("/posts/{slug}")
+    public Map<String, Object> postDetail(@PathVariable String slug) {
+        BlogPost p = blogPostRepo.findBySlugAndDeletedAtIsNull(slug)
+            .filter(item -> "PUBLISHED".equals(item.getStatus()))
+            .orElseThrow(() -> new ResourceNotFoundException("Article not found"));
+        Map<Long, String> mediaUrls = mediaRepo.findAll().stream()
+            .collect(Collectors.toMap(MediaAsset::getId, MediaAsset::getPublicUrl, (a, b) -> a));
+        Map<String, Object> dto = mapBlogPost(p, mediaUrls);
+        dto.put("comments", blogCommentRepo.findByPostIdAndApprovedTrueOrderByCreatedAtDesc(p.getId()));
+        return dto;
+    }
+
+    public record InquiryRequest(
+        @NotBlank @Size(max = 160) String name,
+        @NotBlank @Email @Size(max = 160) String email,
+        @NotBlank @Size(max = 80) String phone,
+        @NotBlank @Size(max = 255) String subject,
+        @NotBlank @Size(max = 4000) String message,
+        String sourcePage,
+        String website // honeypot field
+    ) {}
+
+    @PostMapping("/inquiries")
+    public ResponseEntity<?> submitInquiry(@Valid @RequestBody InquiryRequest req, HttpServletRequest request) {
+        if (req.website() != null && !req.website().isBlank()) {
+            return ResponseEntity.ok(Map.of("message", "Thank you for contacting CO-TRONICS TECHNOLOGY."));
+        }
+        if (!rateLimitService.allow("inquiry:" + request.getRemoteAddr(), 5, 60)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Map.of("status", 429, "message", "Too many requests. Please try again shortly."));
+        }
+        Inquiry inq = new Inquiry();
+        inq.setName(req.name().trim());
+        inq.setEmail(req.email().trim().toLowerCase());
+        inq.setPhone(req.phone().trim());
+        inq.setSubject(req.subject().trim());
+        inq.setMessage(req.message().trim());
+        inq.setSourcePage(req.sourcePage() != null ? req.sourcePage() : "contact");
+        inquiryRepo.save(inq);
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(Map.of("message", "Your inquiry has been received. Our Dodoma team will respond shortly."));
+    }
+
+    public record NewsletterRequest(@NotBlank @Email @Size(max = 160) String email, String website) {}
+
+    @PostMapping("/newsletter/subscribe")
+    public ResponseEntity<?> subscribe(@Valid @RequestBody NewsletterRequest req, HttpServletRequest request) {
+        if (req.website() != null && !req.website().isBlank()) {
+            return ResponseEntity.ok(Map.of("message", "Subscribed successfully."));
+        }
+        if (!rateLimitService.allow("newsletter:" + request.getRemoteAddr(), 5, 60)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Map.of("status", 429, "message", "Too many requests. Please try again shortly."));
+        }
+        String email = req.email().trim().toLowerCase();
+        NewsletterSubscriber sub = newsletterRepo.findByEmailIgnoreCase(email).orElseGet(NewsletterSubscriber::new);
+        sub.setEmail(email);
+        sub.setActive(true);
+        sub.setUnsubscribedAt(null);
+        newsletterRepo.save(sub);
+        return ResponseEntity.ok(Map.of("message", "Thank you for subscribing to CO-TRONICS updates!"));
+    }
+
+    public record CommentRequest(
+        @NotBlank @Size(max = 160) String authorName,
+        @NotBlank @Email @Size(max = 160) String authorEmail,
+        @Size(max = 255) String website,
+        @NotBlank @Size(max = 2000) String commentText,
+        String hpField
+    ) {}
+
+    @PostMapping("/posts/{slug}/comments")
+    public ResponseEntity<?> submitComment(@PathVariable String slug, @Valid @RequestBody CommentRequest req, HttpServletRequest request) {
+        if (req.hpField() != null && !req.hpField().isBlank()) {
+            return ResponseEntity.ok(Map.of("message", "Comment submitted for moderation."));
+        }
+        if (!rateLimitService.allow("comment:" + request.getRemoteAddr(), 5, 60)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Map.of("status", 429, "message", "Too many requests."));
+        }
+        BlogPost post = blogPostRepo.findBySlugAndDeletedAtIsNull(slug)
+            .orElseThrow(() -> new ResourceNotFoundException("Article not found"));
+        BlogComment c = new BlogComment();
+        c.setPostId(post.getId());
+        c.setAuthorName(req.authorName().trim());
+        c.setAuthorEmail(req.authorEmail().trim().toLowerCase());
+        c.setWebsite(req.website());
+        c.setCommentText(sanitizer.sanitize(req.commentText()));
+        c.setApproved(false);
+        blogCommentRepo.save(c);
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(Map.of("message", "Comment submitted and awaiting moderation."));
+    }
+
+    @GetMapping("/media/{*path}")
+    public ResponseEntity<Resource> serveMedia(@PathVariable String path) {
+        String clean = path.startsWith("/") ? path.substring(1) : path;
+        Resource resource = storageService.loadAsResource(clean);
+        if (resource == null) {
+            return ResponseEntity.notFound().build();
+        }
+        MediaType mt = MediaType.APPLICATION_OCTET_STREAM;
+        String lower = clean.toLowerCase();
+        if (lower.endsWith(".png")) mt = MediaType.IMAGE_PNG;
+        else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) mt = MediaType.IMAGE_JPEG;
+        else if (lower.endsWith(".webp")) mt = MediaType.valueOf("image/webp");
+        else if (lower.endsWith(".svg")) mt = MediaType.valueOf("image/svg+xml");
+        else if (lower.endsWith(".pdf")) mt = MediaType.APPLICATION_PDF;
+
+        return ResponseEntity.ok()
+            .contentType(mt)
+            .cacheControl(CacheControl.maxAge(7, TimeUnit.DAYS).cachePublic())
+            .body(resource);
+    }
+
+    @GetMapping(value = "/sitemap.xml", produces = MediaType.APPLICATION_XML_VALUE)
+    public String sitemap() {
+        String base = "https://www.co-tronicstechnology.co.tz";
+        StringBuilder sb = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+        sb.append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
+        for (String r : List.of("/", "/about", "/services", "/portfolio", "/team", "/pricing", "/faq", "/blog", "/contact")) {
+            sb.append("  <url><loc>").append(base).append(r).append("</loc></url>\n");
+        }
+        serviceRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED")
+            .forEach(s -> sb.append("  <url><loc>").append(base).append("/services/").append(s.getSlug()).append("</loc></url>\n"));
+        portfolioRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED")
+            .forEach(p -> sb.append("  <url><loc>").append(base).append("/portfolio/").append(p.getSlug()).append("</loc></url>\n"));
+        blogPostRepo.findByDeletedAtIsNullAndStatusOrderByPublishedAtDesc("PUBLISHED")
+            .forEach(b -> sb.append("  <url><loc>").append(base).append("/blog/").append(b.getSlug()).append("</loc></url>\n"));
+        sb.append("</urlset>");
+        return sb.toString();
+    }
+
+    private Map<String, Object> mapService(ServiceItem s, Map<Long, String> mediaUrls) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", s.getId());
+        m.put("title", s.getTitle());
+        m.put("slug", s.getSlug());
+        m.put("shortDescription", s.getShortDescription());
+        m.put("fullDescription", s.getFullDescription());
+        m.put("iconClass", s.getIconClass());
+        m.put("featuresJson", s.getFeaturesJson());
+        m.put("mediaUrl", mediaUrls.getOrDefault(s.getMediaId(), ""));
+        m.put("sortOrder", s.getSortOrder());
+        return m;
+    }
+
+    private Map<String, Object> mapPortfolio(PortfolioItem p, Map<Long, String> mediaUrls) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", p.getId());
+        m.put("title", p.getTitle());
+        m.put("slug", p.getSlug());
+        m.put("categoryId", p.getCategoryId());
+        m.put("clientName", p.getClientName());
+        m.put("completedDate", p.getCompletedDate());
+        m.put("summary", p.getSummary());
+        m.put("fullDescription", p.getFullDescription());
+        boolean website = "WEBSITE".equals(p.getProjectType());
+        m.put("projectType", p.getProjectType());
+        m.put("liveUrl", website ? p.getLiveUrl() : null);
+        m.put("previewImageUrl", website ? p.getPreviewImageUrl() : null);
+        m.put("mediaUrl", mediaUrls.getOrDefault(p.getMediaId(), ""));
+        m.put("sortOrder", p.getSortOrder());
+        return m;
+    }
+
+    private Map<String, Object> mapBlogPost(BlogPost b, Map<Long, String> mediaUrls) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", b.getId());
+        m.put("title", b.getTitle());
+        m.put("slug", b.getSlug());
+        m.put("categoryId", b.getCategoryId());
+        m.put("authorName", b.getAuthorName());
+        m.put("excerpt", b.getExcerpt());
+        m.put("contentHtml", b.getContentHtml());
+        m.put("tagsJson", b.getTagsJson());
+        m.put("coverMediaUrl", mediaUrls.getOrDefault(b.getCoverMediaId(), ""));
+        m.put("publishedAt", b.getPublishedAt() != null ? b.getPublishedAt().toString() : "");
+        return m;
+    }
+}

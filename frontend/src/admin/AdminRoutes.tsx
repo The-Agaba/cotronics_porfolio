@@ -1,0 +1,142 @@
+import React from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AdminLoginPage } from './AdminLoginPage';
+import { AdminLayout, AdminRoleGate } from './AdminLayout';
+import { AdminDashboardPage } from './AdminDashboardPage';
+import { AdminCompanyBrandingPage } from './AdminCompanyBrandingPage';
+import { AdminContactSocialPage } from './AdminContactSocialPage';
+import { AdminNavigationSectionsPage } from './AdminNavigationSectionsPage';
+import { AdminGenericCrudPage } from './AdminContentModules';
+import { AdminInboxPage } from './AdminInboxPage';
+import { AdminMediaPage } from './AdminMediaPage';
+import { AdminSettingsUsersPage } from './AdminSettingsUsersPage';
+
+export default function AdminRoutes() {
+  return (
+    <Routes>
+      <Route path="login" element={<AdminLoginPage />} />
+      <Route path="/" element={<AdminLayout />}>
+        <Route index element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="dashboard" element={<AdminDashboardPage />} />
+        <Route path="company" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminCompanyBrandingPage /></AdminRoleGate>} />
+        <Route path="contact" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminContactSocialPage /></AdminRoleGate>} />
+        <Route path="navigation" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminNavigationSectionsPage /></AdminRoleGate>} />
+        <Route
+          path="services"
+          element={
+            <AdminGenericCrudPage
+              title="Services"
+              endpoint="/api/admin/content/services"
+              defaultItem={{ status: 'PUBLISHED', sortOrder: 1, iconClass: 'bi-cpu', featuresJson: '[]' }}
+              fields={[
+                { key: 'title', label: 'Title' },
+                { key: 'slug', label: 'Slug' },
+                { key: 'iconClass', label: 'Bootstrap Icon Class' },
+                { key: 'sortOrder', label: 'Order', type: 'number' },
+                { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'] },
+                { key: 'shortDescription', label: 'Short Description', type: 'textarea' },
+                { key: 'fullDescription', label: 'Full Description (HTML)', type: 'textarea' },
+                { key: 'mediaId', label: 'Cover Image', type: 'media' },
+              ]}
+            />
+          }
+        />
+        <Route
+          path="portfolio"
+          element={
+            <AdminGenericCrudPage
+              title="Portfolio & Products"
+              endpoint="/api/admin/content/portfolio"
+              defaultItem={{ status: 'PUBLISHED', sortOrder: 1, projectType: 'PRODUCT' }}
+              fields={[
+                { key: 'title', label: 'Project title', required: true },
+                { key: 'clientName', label: 'Client or product name' },
+                { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'] },
+                { key: 'completedDate', label: 'Date or progress' },
+                { key: 'summary', label: 'Short description', type: 'textarea', required: true },
+                { key: 'fullDescription', label: 'Full description', type: 'textarea' },
+              ]}
+            />
+          }
+        />
+        <Route
+          path="pricing"
+          element={
+            <AdminGenericCrudPage
+              title="Pricing Plans (TZS)"
+              endpoint="/api/admin/content/pricing"
+              defaultItem={{ currency: 'TZS', billingPeriod: '/project', status: 'PUBLISHED', ctaText: 'Get Started', ctaUrl: '/contact', featuresJson: '[]' }}
+              fields={[
+                { key: 'name', label: 'Plan Name' },
+                { key: 'priceAmount', label: 'Price Amount', type: 'number' },
+                { key: 'currency', label: 'Currency' },
+                { key: 'billingPeriod', label: 'Billing Period' },
+                { key: 'description', label: 'Description', type: 'textarea' },
+              ]}
+            />
+          }
+        />
+        <Route
+          path="team"
+          element={
+            <AdminGenericCrudPage
+              title="Team Members"
+              endpoint="/api/admin/content/team"
+              defaultItem={{ status: 'PUBLISHED', sortOrder: 1, socialJson: '{"whatsapp":""}' }}
+              fields={[
+                { key: 'name', label: 'Full Name' },
+                { key: 'role', label: 'Role' },
+                { key: 'bio', label: 'Bio', type: 'textarea' },
+                { key: 'photoId', label: 'Profile Photo', type: 'media' },
+                { key: 'socialJson', label: 'Social Profiles', type: 'social' },
+              ]}
+            />
+          }
+        />
+        <Route
+          path="testimonials"
+          element={
+            <AdminGenericCrudPage
+              title="Client Testimonials"
+              endpoint="/api/admin/content/testimonials"
+              defaultItem={{ rating: 5, approved: true, sortOrder: 1 }}
+              fields={[
+                { key: 'authorName', label: 'Client Name' },
+                { key: 'role', label: 'Role / Title' },
+                { key: 'company', label: 'Company / Institution' },
+                { key: 'quote', label: 'Feedback', type: 'textarea' },
+                { key: 'rating', label: 'Rating', type: 'number' },
+                { key: 'photoId', label: 'Client Photo (required)', type: 'media', required: true },
+                { key: 'approved', label: 'Visible on website', type: 'select', options: ['true', 'false'] },
+                { key: 'sortOrder', label: 'Display Order', type: 'number' },
+              ]}
+            />
+          }
+        />
+        <Route
+          path="blog"
+          element={
+            <AdminGenericCrudPage
+              title="Blog Posts"
+              endpoint="/api/admin/content/blog"
+              defaultItem={{ status: 'PUBLISHED', authorName: 'CO-TRONICS Team', tagsJson: '[]' }}
+              fields={[
+                { key: 'title', label: 'Title' },
+                { key: 'slug', label: 'Slug' },
+                { key: 'authorName', label: 'Author' },
+                { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'] },
+                { key: 'excerpt', label: 'Excerpt', type: 'textarea' },
+                { key: 'contentHtml', label: 'Content (HTML)', type: 'textarea' },
+                { key: 'coverMediaId', label: 'Blog Cover Image', type: 'media' },
+              ]}
+            />
+          }
+        />
+        <Route path="inbox" element={<AdminInboxPage />} />
+        <Route path="media" element={<AdminMediaPage />} />
+        <Route path="settings" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminSettingsUsersPage /></AdminRoleGate>} />
+      </Route>
+      <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
+    </Routes>
+  );
+}

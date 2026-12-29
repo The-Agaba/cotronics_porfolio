@@ -1,0 +1,369 @@
+package tz.co.cotronics.controller;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import tz.co.cotronics.dto.PageResponse;
+import tz.co.cotronics.entity.*;
+import tz.co.cotronics.portfolio.PortfolioService;
+import tz.co.cotronics.repository.*;
+import tz.co.cotronics.security.AuditService;
+import tz.co.cotronics.security.HtmlSanitizerService;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+@RestController
+@RequestMapping("/api/admin/content")
+public class AdminContentController {
+
+    private final ServiceItemRepository serviceRepo;
+    private final PortfolioCategoryRepository portfolioCatRepo;
+    private final PortfolioItemRepository portfolioRepo;
+    private final PortfolioService portfolioService;
+    private final PricingPlanRepository pricingRepo;
+    private final TeamMemberRepository teamRepo;
+    private final TestimonialRepository testimonialRepo;
+    private final PartnerRepository partnerRepo;
+    private final StatisticItemRepository statRepo;
+    private final FaqItemRepository faqRepo;
+    private final BlogCategoryRepository blogCatRepo;
+    private final BlogPostRepository blogPostRepo;
+    private final BlogCommentRepository blogCommentRepo;
+    private final CareerOpeningRepository careerRepo;
+    private final EventItemRepository eventRepo;
+    private final HtmlSanitizerService sanitizer;
+    private final AuditService auditService;
+    private final ObjectMapper objectMapper;
+
+    public AdminContentController(ServiceItemRepository serviceRepo, PortfolioCategoryRepository portfolioCatRepo,
+                                  PortfolioItemRepository portfolioRepo, PortfolioService portfolioService, PricingPlanRepository pricingRepo,
+                                  TeamMemberRepository teamRepo, TestimonialRepository testimonialRepo,
+                                  PartnerRepository partnerRepo, StatisticItemRepository statRepo,
+                                  FaqItemRepository faqRepo, BlogCategoryRepository blogCatRepo,
+                                  BlogPostRepository blogPostRepo, BlogCommentRepository blogCommentRepo,
+                                  CareerOpeningRepository careerRepo, EventItemRepository eventRepo,
+                                  HtmlSanitizerService sanitizer, AuditService auditService, ObjectMapper objectMapper) {
+        this.serviceRepo = serviceRepo;
+        this.portfolioCatRepo = portfolioCatRepo;
+        this.portfolioRepo = portfolioRepo;
+        this.portfolioService = portfolioService;
+        this.pricingRepo = pricingRepo;
+        this.teamRepo = teamRepo;
+        this.testimonialRepo = testimonialRepo;
+        this.partnerRepo = partnerRepo;
+        this.statRepo = statRepo;
+        this.faqRepo = faqRepo;
+        this.blogCatRepo = blogCatRepo;
+        this.blogPostRepo = blogPostRepo;
+        this.blogCommentRepo = blogCommentRepo;
+        this.careerRepo = careerRepo;
+        this.eventRepo = eventRepo;
+        this.sanitizer = sanitizer;
+        this.auditService = auditService;
+        this.objectMapper = objectMapper;
+    }
+
+    // --- Services ---
+    @GetMapping("/services")
+    public PageResponse<ServiceItem> listServices(@RequestParam(required = false) String q,
+                                                  @RequestParam(defaultValue = "0") int page,
+                                                  @RequestParam(defaultValue = "20") int size) {
+        var pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
+        Page<ServiceItem> res = (q != null && !q.isBlank())
+            ? serviceRepo.findByDeletedAtIsNullAndTitleContainingIgnoreCaseOrderBySortOrderAsc(q.trim(), pageable)
+            : serviceRepo.findByDeletedAtIsNullOrderBySortOrderAsc(pageable);
+        return toPage(res);
+    }
+
+    @PostMapping("/services")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public ServiceItem saveService(@RequestBody ServiceItem req) {
+        req.setFullDescription(sanitizer.sanitize(req.getFullDescription()));
+        ServiceItem saved = serviceRepo.save(req);
+        auditService.log("SAVE", "ServiceItem", String.valueOf(saved.getId()), "{}");
+        return saved;
+    }
+
+    @DeleteMapping("/services/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deleteService(@PathVariable Long id) {
+        ServiceItem s = serviceRepo.findById(id).orElseThrow(() -> new ResourceNotFoundException("Service not found"));
+        s.setDeletedAt(Instant.now());
+        serviceRepo.save(s);
+        auditService.log("DELETE", "ServiceItem", String.valueOf(id), "{}");
+    }
+
+    // --- Portfolio ---
+    @GetMapping("/portfolio-categories")
+    public List<PortfolioCategory> listPortfolioCategories() { return portfolioCatRepo.findAllByOrderBySortOrderAsc(); }
+
+    @GetMapping("/portfolio")
+    public PageResponse<PortfolioItem> listPortfolio(@RequestParam(required = false) String q,
+                                                     @RequestParam(defaultValue = "0") int page,
+                                                     @RequestParam(defaultValue = "20") int size) {
+        var pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
+        Page<PortfolioItem> res = (q != null && !q.isBlank())
+            ? portfolioRepo.findByDeletedAtIsNullAndTitleContainingIgnoreCaseOrderBySortOrderAsc(q.trim(), pageable)
+            : portfolioRepo.findByDeletedAtIsNullOrderBySortOrderAsc(pageable);
+        return toPage(res);
+    }
+
+    @PostMapping("/portfolio")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public PortfolioItem savePortfolio(@RequestBody PortfolioItem req) {
+        PortfolioItem saved = portfolioService.save(req);
+        auditService.log("SAVE", "PortfolioItem", String.valueOf(saved.getId()), "{}");
+        return saved;
+    }
+
+    @DeleteMapping("/portfolio/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deletePortfolio(@PathVariable Long id) {
+        PortfolioItem p = portfolioRepo.findById(id).orElseThrow(() -> new ResourceNotFoundException("Portfolio item not found"));
+        p.setDeletedAt(Instant.now());
+        portfolioRepo.save(p);
+        auditService.log("DELETE", "PortfolioItem", String.valueOf(id), "{}");
+    }
+
+    // --- Pricing ---
+    @GetMapping("/pricing")
+    public PageResponse<PricingPlan> listPricing(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return toPage(pricingRepo.findByDeletedAtIsNullOrderBySortOrderAsc(PageRequest.of(page, size)));
+    }
+
+    @PostMapping("/pricing")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public PricingPlan savePricing(@RequestBody PricingPlan req) {
+        PricingPlan saved = pricingRepo.save(req);
+        auditService.log("SAVE", "PricingPlan", String.valueOf(saved.getId()), "{}");
+        return saved;
+    }
+
+    @DeleteMapping("/pricing/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deletePricing(@PathVariable Long id) {
+        PricingPlan p = pricingRepo.findById(id).orElseThrow();
+        p.setDeletedAt(Instant.now());
+        pricingRepo.save(p);
+        auditService.log("DELETE", "PricingPlan", String.valueOf(id), "{}");
+    }
+
+    // --- Team ---
+    @GetMapping("/team")
+    public PageResponse<TeamMember> listTeam(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return toPage(teamRepo.findByDeletedAtIsNullOrderBySortOrderAsc(PageRequest.of(page, size)));
+    }
+
+    @PostMapping("/team")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public TeamMember saveTeam(@RequestBody TeamMember req) {
+        req.setSocialJson(normalizeTeamSocialLinks(req.getSocialJson()));
+        TeamMember saved = teamRepo.save(req);
+        auditService.log("SAVE", "TeamMember", String.valueOf(saved.getId()), "{}");
+        return saved;
+    }
+
+    @DeleteMapping("/team/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deleteTeam(@PathVariable Long id) {
+        TeamMember t = teamRepo.findById(id).orElseThrow();
+        t.setDeletedAt(Instant.now());
+        teamRepo.save(t);
+        auditService.log("DELETE", "TeamMember", String.valueOf(id), "{}");
+    }
+
+    // --- Testimonials ---
+    @GetMapping("/testimonials")
+    public PageResponse<Testimonial> listTestimonials(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return toPage(testimonialRepo.findByDeletedAtIsNullOrderBySortOrderAsc(PageRequest.of(page, size)));
+    }
+
+    @PostMapping("/testimonials")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public Testimonial saveTestimonial(@RequestBody Testimonial req) {
+        if (req.getPhotoId() == null) {
+            throw new IllegalArgumentException("A client photo is required for every testimonial");
+        }
+        Testimonial saved = testimonialRepo.save(req);
+        auditService.log("SAVE", "Testimonial", String.valueOf(saved.getId()), "{}");
+        return saved;
+    }
+
+    @DeleteMapping("/testimonials/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deleteTestimonial(@PathVariable Long id) {
+        Testimonial t = testimonialRepo.findById(id).orElseThrow();
+        t.setDeletedAt(Instant.now());
+        testimonialRepo.save(t);
+        auditService.log("DELETE", "Testimonial", String.valueOf(id), "{}");
+    }
+
+    // --- Partners & Statistics ---
+    @GetMapping("/partners")
+    public List<Partner> listPartners() { return partnerRepo.findAllByOrderBySortOrderAsc(); }
+
+    @PostMapping("/partners")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public Partner savePartner(@RequestBody Partner req) {
+        Partner saved = partnerRepo.save(req);
+        auditService.log("SAVE", "Partner", String.valueOf(saved.getId()), "{}");
+        return saved;
+    }
+
+    @DeleteMapping("/partners/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deletePartner(@PathVariable Long id) { partnerRepo.deleteById(id); }
+
+    @GetMapping("/statistics")
+    public List<StatisticItem> listStats() { return statRepo.findAllByOrderBySortOrderAsc(); }
+
+    @PostMapping("/statistics")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public StatisticItem saveStat(@RequestBody StatisticItem req) {
+        StatisticItem saved = statRepo.save(req);
+        auditService.log("SAVE", "StatisticItem", String.valueOf(saved.getId()), "{}");
+        return saved;
+    }
+
+    @DeleteMapping("/statistics/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deleteStat(@PathVariable Long id) { statRepo.deleteById(id); }
+
+    // --- FAQs ---
+    @GetMapping("/faqs")
+    public PageResponse<FaqItem> listFaqs(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "30") int size) {
+        return toPage(faqRepo.findByDeletedAtIsNullOrderBySortOrderAsc(PageRequest.of(page, size)));
+    }
+
+    @PostMapping("/faqs")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public FaqItem saveFaq(@RequestBody FaqItem req) {
+        FaqItem saved = faqRepo.save(req);
+        auditService.log("SAVE", "FaqItem", String.valueOf(saved.getId()), "{}");
+        return saved;
+    }
+
+    @DeleteMapping("/faqs/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deleteFaq(@PathVariable Long id) {
+        FaqItem f = faqRepo.findById(id).orElseThrow();
+        f.setDeletedAt(Instant.now());
+        faqRepo.save(f);
+    }
+
+    // --- Blog ---
+    @GetMapping("/blog-categories")
+    public List<BlogCategory> listBlogCategories() { return blogCatRepo.findAll(); }
+
+    @GetMapping("/blog")
+    public PageResponse<BlogPost> listBlog(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return toPage(blogPostRepo.findByDeletedAtIsNullOrderByCreatedAtDesc(PageRequest.of(page, size)));
+    }
+
+    @PostMapping("/blog")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public BlogPost saveBlog(@RequestBody BlogPost req) {
+        req.setContentHtml(sanitizer.sanitize(req.getContentHtml()));
+        if ("PUBLISHED".equals(req.getStatus()) && req.getCoverMediaId() == null) {
+            throw new IllegalArgumentException("Published blog posts require a cover image");
+        }
+        if (req.getPublishedAt() == null && "PUBLISHED".equals(req.getStatus())) {
+            req.setPublishedAt(Instant.now());
+        }
+        BlogPost saved = blogPostRepo.save(req);
+        auditService.log("SAVE", "BlogPost", String.valueOf(saved.getId()), "{}");
+        return saved;
+    }
+
+    @DeleteMapping("/blog/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deleteBlog(@PathVariable Long id) {
+        BlogPost p = blogPostRepo.findById(id).orElseThrow();
+        p.setDeletedAt(Instant.now());
+        blogPostRepo.save(p);
+    }
+
+    @GetMapping("/comments")
+    public List<BlogComment> listComments() { return blogCommentRepo.findAllByOrderByCreatedAtDesc(); }
+
+    @PatchMapping("/comments/{id}/approve")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public BlogComment approveComment(@PathVariable Long id) {
+        BlogComment c = blogCommentRepo.findById(id).orElseThrow();
+        c.setApproved(!c.isApproved());
+        return blogCommentRepo.save(c);
+    }
+
+    // --- Careers & Events ---
+    @GetMapping("/careers")
+    public PageResponse<CareerOpening> listCareers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return toPage(careerRepo.findByDeletedAtIsNullOrderByCreatedAtDesc(PageRequest.of(page, size)));
+    }
+
+    @PostMapping("/careers")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public CareerOpening saveCareer(@RequestBody CareerOpening req) { return careerRepo.save(req); }
+
+    @DeleteMapping("/careers/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deleteCareer(@PathVariable Long id) {
+        CareerOpening c = careerRepo.findById(id).orElseThrow();
+        c.setDeletedAt(Instant.now());
+        careerRepo.save(c);
+    }
+
+    @GetMapping("/events")
+    public PageResponse<EventItem> listEvents(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return toPage(eventRepo.findByDeletedAtIsNullOrderByEventDateDesc(PageRequest.of(page, size)));
+    }
+
+    @PostMapping("/events")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public EventItem saveEvent(@RequestBody EventItem req) { return eventRepo.save(req); }
+
+    @DeleteMapping("/events/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public void deleteEvent(@PathVariable Long id) {
+        EventItem e = eventRepo.findById(id).orElseThrow();
+        e.setDeletedAt(Instant.now());
+        eventRepo.save(e);
+    }
+
+    private <T> PageResponse<T> toPage(Page<T> p) {
+        return new PageResponse<>(p.getContent(), p.getNumber(), p.getSize(), p.getTotalElements(), p.getTotalPages());
+    }
+
+    private String normalizeTeamSocialLinks(String socialJson) {
+        try {
+            Map<String, Object> links = objectMapper.readValue(socialJson == null ? "{}" : socialJson, Map.class);
+            Object whatsapp = links.get("whatsapp");
+            if (!(whatsapp instanceof String raw) || raw.isBlank()) {
+                throw new IllegalArgumentException("Every team member needs a WhatsApp number or link");
+            }
+            String whatsappValue = raw.trim();
+            if (!whatsappValue.startsWith("http")) {
+                String digits = whatsappValue.replaceAll("\\D", "");
+                if (digits.length() < 7) {
+                    throw new IllegalArgumentException("Enter a valid WhatsApp phone number");
+                }
+                whatsappValue = "https://wa.me/" + digits;
+            }
+            links.put("whatsapp", whatsappValue);
+            for (String platform : List.of("whatsapp", "linkedin", "instagram")) {
+                Object link = links.get(platform);
+                if (link != null && !String.valueOf(link).isBlank() && !String.valueOf(link).startsWith("http")) {
+                    throw new IllegalArgumentException("Team social links must use complete http or https URLs");
+                }
+            }
+            return objectMapper.writeValueAsString(links);
+        } catch (IllegalArgumentException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("Team social links must be valid");
+        }
+    }
+}
