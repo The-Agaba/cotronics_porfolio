@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>Profile silhouette</title>
+  <path fill="#eff3f7" d="M0 0h400v400H0z"/>
+  <g fill="#b1c2d3">
+    <circle cx="200" cy="151" r="64"/>
+    <path d="M78 337c0-66 55-104 122-104s122 38 122 104z"/>
+  </g>
+</svg>

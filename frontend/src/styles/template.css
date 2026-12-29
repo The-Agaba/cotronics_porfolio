@@ -855,6 +855,17 @@ p {
 
 .portfolio-detail-preview .project-caption { padding: 18px; }
 
+.portfolio-section .container { max-width: 1100px; }
+.project-grid { --bs-gutter-x: 18px; justify-content: center; }
+.single-portfolio { margin-inline: auto; max-width: 350px; }
+.single-portfolio .project-caption { padding: 12px 14px 4px; gap: 4px; }
+.single-portfolio .project-caption :is(h3, strong) { font-size: 18px; }
+.single-portfolio .project-summary { font-size: 14px; line-height: 1.4; -webkit-line-clamp: 2; }
+.project-info .portfolio-details-link { margin: auto 14px 3px; font-size: 14px; text-decoration: none; }
+@media (min-width: 560px) and (max-width: 767px) {
+  .project-grid > div { width: 50%; }
+}
+
 /* Counter Area */
 .counter-area {
   position: relative;
@@ -1314,9 +1325,20 @@ p {
   overflow: hidden;
   padding: 80px 0 50px;
   background-color: var(--brand-secondary);
-  background-image: linear-gradient(rgba(4, 31, 62, 0.93), rgba(2, 17, 36, 0.97)), url('https://cutesolution.com/html/techvio/assets/img/map-image.png');
-  background-position: center;
-  background-size: cover;
+  isolation: isolate;
+}
+.footer-area::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/world-land.svg') center 36% / auto 113% no-repeat;
+  opacity: .23;
+  pointer-events: none;
+  z-index: -1;
+}
+.footer-area .matrix-rain { z-index: -1; opacity: .075; }
+@media (max-width: 991px) {
+  .footer-area::before { background-size: 100% auto; background-position: center 14%; opacity: .29; }
 }
 
 .matrix-rain {
@@ -2111,16 +2133,25 @@ p {
 
 @media (max-width: 767px) {
   .page-title-area {
-    padding: 88px 0 22px;
+    padding: 78px 0 15px;
+  }
+  .page-title-area > .container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding-inline: 18px;
   }
   .page-title-area h1 {
-    font-size: clamp(25px, 7vw, 30px);
+    font-size: clamp(20px, 5.2vw, 24px);
     line-height: 1.17;
-    margin: 0 6px 10px;
+    margin: 0;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
   .page-banner-icon {
+    order: -1;
+    flex: none;
     width: 34px;
     height: 34px;
     font-size: 16px;
@@ -2128,11 +2159,11 @@ p {
 
   .home-section {
     min-height: 0;
-    padding: 84px 0 62px;
+    padding: 76px 0 47px;
   }
 
   .hero-wave-bottom svg {
-    height: 68px !important;
+    height: 46px !important;
   }
 
   .home-section .main-banner-content {
@@ -2151,18 +2182,18 @@ p {
 
   .home-section .main-banner-content h1 {
     max-width: 24rem;
-    margin: 10px 0 12px;
+    margin: 6px 0 9px;
     text-wrap: balance;
-    font-size: clamp(28px, 7.4vw, 34px);
+    font-size: clamp(24px, 6.8vw, 31px);
     line-height: 1.1;
     letter-spacing: -0.25px;
   }
 
   .home-section .main-banner-content p {
     max-width: 28rem;
-    margin: 0 0 18px;
+    margin: 0 0 12px;
     font-size: 15px;
-    line-height: 1.48;
+    line-height: 1.36;
   }
 
   .home-section .banner-btn {

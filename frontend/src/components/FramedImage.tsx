@@ -5,6 +5,7 @@ interface ImageProps {
   fallback?: string;
   alt: string;
   preserveImage?: boolean;
+  website?: boolean;
 }
 
 function safeImage(value?: string): value is string {
@@ -17,7 +18,7 @@ export function FramedImage(props: ImageProps) {
   return <Frame key={JSON.stringify([props.src, props.fallback])} {...props} />;
 }
 
-function Frame({ src, fallback, alt, preserveImage }: ImageProps) {
+function Frame({ src, fallback, alt, preserveImage, website }: ImageProps) {
   const images = [...new Set([src, fallback].filter(safeImage))];
   const [index, setIndex] = useState(0);
   const [ratio, setRatio] = useState(0);
@@ -46,7 +47,7 @@ function Frame({ src, fallback, alt, preserveImage }: ImageProps) {
         />
       ) : (
         <span className="media-unavailable">
-          <i className="bi bi-image" aria-hidden="true" /> Preview unavailable
+          <i className="bi bi-image" aria-hidden="true" /> {website ? 'Website preview unavailable' : <span className="visually-hidden">{alt}</span>}
         </span>
       )}
     </span>

@@ -1,3 +1,4 @@
+import { Portrait } from '../Portrait';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
@@ -201,7 +202,7 @@ export const PortfolioSection: React.FC<{ bundle: SiteBundle; section?: PageSect
           ))}
         </ul>
 
-        <div className="row">
+        <div className="row project-grid">
           {filtered.map((item) => (
             <div key={item.id} className="col-lg-4 col-md-6">
               <article className="single-portfolio">
@@ -275,7 +276,7 @@ export const TestimonialsSection: React.FC<{ bundle: SiteBundle; section?: PageS
                   ))}
                 </div>
                 <p className="fst-italic">"{t.quote}"</p>
-                <img src={t.photoUrl || '/api/public/media/seed/placeholders/placeholder-testimonial-1.svg'} alt={t.authorName} className="avatar" />
+                <Portrait src={t.photoUrl} alt={t.authorName} className="avatar" />
                 <h3 className="h5 mb-0">{t.authorName}</h3>
                 <span className="small text-muted">{[t.role, t.company].filter(Boolean).join(' • ')}</span>
               </div>
@@ -301,10 +302,7 @@ export const TeamSection: React.FC<{ bundle: SiteBundle; section?: PageSection }
             <div key={m.id} className="col-lg-3 col-md-6">
               <div className="single-team-box">
                 <div className="team-image">
-                  <img
-                    src={m.photoUrl || '/api/public/media/seed/placeholders/placeholder-team-ceo.svg'}
-                    alt={m.name}
-                  />
+                  <Portrait src={m.photoUrl} alt={m.name} />
                   <div className="team-social-icon">
                     {(() => {
                       const memberLinks = parseJson<Record<string, string>>(m.socialJson, {});

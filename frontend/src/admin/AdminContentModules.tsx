@@ -1,3 +1,4 @@
+import { Portrait } from '../components/Portrait';
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
@@ -136,7 +137,7 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
                         {mediaItems.map((media) => <option key={media.id} value={media.id}>{media.originalFilename}</option>)}
                       </select>
                       {editing[f.key] && mediaItems.find((media) => media.id === editing[f.key])?.publicUrl && (
-                        <img src={mediaItems.find((media) => media.id === editing[f.key]).publicUrl} alt="Selected preview" className="mt-2 rounded" style={{ width: 96, height: 64, objectFit: 'cover' }} />
+                        f.key === 'photoId' ? <div style={{ width: 80 }}><Portrait src={mediaItems.find(m => m.id === editing[f.key])?.publicUrl} alt="Selected portrait" /></div> : <img src={mediaItems.find((media) => media.id === editing[f.key]).publicUrl} alt="Selected preview" className="mt-2 rounded" style={{ width: 96, height: 64, objectFit: 'cover' }} />
                       )}
                     </>
                   ) : f.type === 'social' ? (

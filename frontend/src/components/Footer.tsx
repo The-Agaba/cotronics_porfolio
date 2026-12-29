@@ -168,7 +168,7 @@ export const Footer: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
                 <Link to="/terms-conditions">Terms &amp; Conditions</Link>
                 <span>|</span>
                 <a href="https://agabaportfolio.vercel.app" target="_blank" rel="noreferrer">
-                  Meet the Developer
+                  <i className="bi bi-laptop me-1 small" aria-hidden="true" /> Meet the Developer
                 </a>
               </div>
             </div>

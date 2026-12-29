@@ -11,7 +11,7 @@ export const Preloader: React.FC<{ logoUrl?: string }> = ({ logoUrl }) => {
   return (
     <div className={`preloader ${done ? 'preloader-deactivate' : ''}`} aria-hidden={done}>
       {logoUrl ? (
-        <img src={logoUrl} alt="CO-TRONICS" style={{ height: '56px', marginBottom: '18px' }} />
+        <img src={logoUrl} alt="CO-TRONICS" style={{ height: '56px', marginBottom: '58px' }} />
       ) : null}
       <div className="loader-box" role="status" aria-label="Loading" />
     </div>

@@ -1,3 +1,4 @@
+import { Portrait } from '../components/Portrait';
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -20,7 +21,7 @@ describe('Project previews', () => {
     fireEvent.error(screen.getByRole('img'));
     expect(screen.getByRole('img')).toHaveAttribute('src', '/cover.jpg');
     fireEvent.error(screen.getByRole('img'));
-    expect(screen.getByText('Preview unavailable')).toBeInTheDocument();
+    expect(screen.getByText('Website preview unavailable')).toBeInTheDocument();
     expect(screen.getByRole('link')).toBeInTheDocument();
   });
 
@@ -33,6 +34,19 @@ describe('Project previews', () => {
   it('ignores residual links for a product', () => {
     render(<PortfolioPreview item={{ ...project, projectType: 'PRODUCT', liveUrl: 'https://example.org' }} />);
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('does not label a missing product image as a failed website', () => {
+    render(<PortfolioPreview item={{ ...project, projectType: 'PRODUCT', mediaUrl: '' }} />);
+    expect(screen.queryByText(/preview unavailable/i)).toBeNull();
+  });
+
+  it('bypasses cached placeholder images and handles failed portraits', () => {
+    const { rerender } = render(<Portrait src="/api/public/media/seed/placeholders/placeholder-team-ceo.svg" alt="Profile" />);
+    expect(screen.getByRole('img')).toHaveAttribute('src', '/person.svg');
+    rerender(<Portrait src="/user.jpg" alt="Profile" />);
+    fireEvent.error(screen.getByRole('img'));
+    expect(screen.getByRole('img')).toHaveAttribute('src', '/person.svg');
   });
 
   it('blurs a copy of a portrait, clearing it for the next matching cover', () => {

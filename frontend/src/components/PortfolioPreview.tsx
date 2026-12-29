@@ -22,6 +22,7 @@ export function PortfolioPreview({ item, className = '' }: { item: Project; clas
       src={website ? item.previewImageUrl : item.mediaUrl}
       fallback={website ? item.mediaUrl : undefined}
       alt={item.title}
+      website={!!website}
       preserveImage
     />
   );
