@@ -1,15 +1,19 @@
+import { IssueList } from './IssueList';
+import { useOutletContext } from 'react-router-dom';
+import type { AdminUserSession } from './AdminLayout';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
 
 export const AdminDashboardPage: React.FC = () => {
+  const user = useOutletContext<AdminUserSession>();
   const { data, isLoading } = useQuery({
     queryKey: ['admin-dashboard'],
     queryFn: () => apiFetch<any>('/api/admin/dashboard'),
   });
 
   if (isLoading) return <div>Loading dashboard...</div>;
-  if (!data) return null;
+  if (!data) return <p role="alert">The dashboard is unavailable. Refresh to try again.</p>;
 
   const cards = [
     { label: 'Services', value: data.servicesCount, color: '#041F3E' },
@@ -38,6 +42,7 @@ export const AdminDashboardPage: React.FC = () => {
         ))}
       </div>
 
+      {user.role === 'SUPER_ADMIN' && <IssueList/>}
       <div className="card border-0 shadow-sm">
         <div className="card-header bg-white fw-bold">Recent Audit Activity</div>
         <div className="table-responsive">

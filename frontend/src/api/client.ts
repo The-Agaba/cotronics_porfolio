@@ -1,3 +1,4 @@
+import { reportIssue, showProblem } from '../components/Recovery';
 import { PortfolioItem, SiteBundle } from '../types/site';
 
 function getCookie(name: string): string | null {
@@ -17,20 +18,40 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
       headers.set('X-XSRF-TOKEN', xsrf);
     }
   }
-  const res = await fetch(url, { ...options, headers, credentials: 'include' });
+  let res: Response;
+  try {
+    res = await fetch(url, { ...options, headers, credentials: 'include',
+      signal: options.signal || AbortSignal.timeout?.(30000) });
+  } catch {
+    const msg = 'We could not reach the site. Check your connection and try again.';
+    reportIssue('CONNECTION');
+    showProblem(msg);
+    throw new Error(msg);
+  }
   if (!res.ok) {
-    let msg = `Request failed (${res.status})`;
+    let msg = res.status === 413 ? 'Choose a smaller file and try again.' :
+      res.status === 429 ? 'Please wait a minute before trying again.' :
+      res.status === 403 ? 'You do not have access. Sign in again if your session expired.' :
+      'We could not complete that request. Please try again shortly.';
     try {
       const err = await res.json();
-      msg = err.message || err.error || msg;
+      if (res.status < 500 && typeof err.message === 'string') msg = err.message;
     } catch {
       // ignore non-json
     }
+    if (res.status >= 500 || (method === 'GET' && url.startsWith('/api/admin/'))) showProblem(msg);
     throw new Error(msg);
   }
   if (res.status === 204) return undefined as T;
-  const text = await res.text();
-  return text ? (JSON.parse(text) as T) : (undefined as T);
+  try {
+    const text = await res.text();
+    return text ? JSON.parse(text) as T : undefined as T;
+  } catch {
+    reportIssue('RESPONSE');
+    const message = 'We received an incomplete response. Refresh to check the latest changes.';
+    showProblem(message);
+    throw new Error(message);
+  }
 }
 
 export const publicApi = {

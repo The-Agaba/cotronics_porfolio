@@ -157,6 +157,23 @@ class CotronicsApiIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles="SUPER_ADMIN")
+    void showsCategorizedIssuesWithoutPrivateInput() throws Exception {
+        mockMvc.perform(post("/api/public/issues").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"area\":\"BLOG\",\"problem\":\"RENDER\",\"email\":\"private@example.org\"}"))
+            .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/admin/issues")).andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].problem").value("RENDER"))
+            .andExpect(jsonPath("$[0].email").doesNotExist());
+    }
+
+    @Test
+    @WithMockUser(roles="EDITOR")
+    void editorsCannotReadIssues() throws Exception {
+        mockMvc.perform(get("/api/admin/issues")).andExpect(status().isForbidden());
+    }
+
+    @Test
     void publicSiteBundleReturnsSeededCompanyAndBranding() throws Exception {
         mockMvc.perform(get("/api/public/site-bundle"))
             .andExpect(status().isOk())

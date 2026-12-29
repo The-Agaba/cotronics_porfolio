@@ -1,3 +1,4 @@
+import { ProblemNotice, Recovery, RetryPage } from './components/Recovery';
 import { LaunchReminder } from './components/Launch';
 import React from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -50,16 +51,7 @@ const PublicRoutes: React.FC = () => {
   const { data: bundle, isLoading, isError } = useSiteBundle();
 
   if (isLoading) return <Preloader />;
-  if (isError || !bundle) {
-    return (
-      <div className="min-vh-100 d-flex align-items-center justify-content-center text-center p-4">
-        <div>
-          <h2>Unable to load CO-TRONICS Platform</h2>
-          <p className="text-muted">Please ensure the backend API is running.</p>
-        </div>
-      </div>
-    );
-  }
+  if (isError || !bundle) return <RetryPage />;
 
   return (
     <>
@@ -98,6 +90,8 @@ const PublicRoutes: React.FC = () => {
 
 export const App: React.FC = () => (
   <QueryClientProvider client={queryClient}>
+    <Recovery>
+    <ProblemNotice />
     <BrowserRouter>
       <ScrollToRouteTarget />
       <Routes>
@@ -109,6 +103,7 @@ export const App: React.FC = () => (
         <Route path="/*" element={<PublicRoutes />} />
       </Routes>
     </BrowserRouter>
+    </Recovery>
   </QueryClientProvider>
 );
 
