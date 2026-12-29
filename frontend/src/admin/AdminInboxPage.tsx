@@ -1,8 +1,17 @@
+import { useOutletContext } from 'react-router-dom';
+import type { AdminUserSession } from './AdminLayout';
 import React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
 
 export const AdminInboxPage: React.FC = () => {
+  const user = useOutletContext<AdminUserSession>();
+  const [notice, setNotice] = React.useState('');
+  const canReview = user.role !== 'VIEWER';
+  const { data: comments = [], refetch } = useQuery({
+    queryKey: ['review-comments'], enabled: canReview,
+    queryFn: () => apiFetch<{id:number; authorName:string; commentText:string; approved:boolean; revision:number}[]>('/api/admin/content/comments'),
+  });
   const qc = useQueryClient();
   const { data: inquiries } = useQuery({ queryKey: ['admin-inquiries'], queryFn: () => apiFetch<any>('/api/admin/inquiries') });
   const { data: subscribers } = useQuery({ queryKey: ['admin-newsletter'], queryFn: () => apiFetch<any>('/api/admin/newsletter') });
@@ -31,6 +40,22 @@ export const AdminInboxPage: React.FC = () => {
         </div>
       </div>
 
+      {canReview && <section className="card border-0 shadow-sm p-4">
+        <h3 className="h5">Comments awaiting review</h3>
+        {notice && <p role="status">{notice}</p>}
+        {!comments.some(c => !c.approved) && <span>No pending comments.</span>}
+        {comments.filter(c => !c.approved).map(c => <div key={c.id} className="py-2 border-top">
+          <strong>{c.authorName}</strong><p>{c.commentText}</p>
+          <button className="btn btn-sm btn-outline-primary" onClick={async () => {
+            try {
+              await apiFetch(`/api/admin/content/comments/${c.id}/approve?revision=${c.revision}`, { method: 'PATCH' });
+              setNotice('Comment published.');
+              qc.invalidateQueries({queryKey:['post']});
+            } catch { setNotice('Unable to publish. Check the latest comment and try again.'); }
+            await refetch();
+          }}>Approve and publish</button>
+        </div>)}
+      </section>}
       <div className="card border-0 shadow-sm p-4">
         <h3 className="h5 mb-3">Contact Inquiries</h3>
         <div className="table-responsive">

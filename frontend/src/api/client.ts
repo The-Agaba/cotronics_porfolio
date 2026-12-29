@@ -46,6 +46,11 @@ export const publicApi = {
       method: 'POST',
       body: JSON.stringify({ email, website }),
     }),
+  changeComment: (slug: string, id: number, text?: string) =>
+    apiFetch<{ message: string }>(`/api/public/posts/${encodeURIComponent(slug)}/comments/${id}`, {
+      method: text == null ? 'DELETE' : 'PUT',
+      body: text == null ? undefined : JSON.stringify({ commentText: text }),
+    }),
   submitComment: (slug: string, data: Record<string, string>) =>
     apiFetch<{ message: string }>(`/api/public/posts/${encodeURIComponent(slug)}/comments`, {
       method: 'POST',

@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 import tz.co.cotronics.config.RateLimitService;
 import tz.co.cotronics.entity.*;
 import tz.co.cotronics.repository.*;
-import tz.co.cotronics.security.HtmlSanitizerService;
 import tz.co.cotronics.storage.StorageService;
 
 import java.time.Instant;
@@ -57,7 +56,6 @@ public class PublicController {
     private final NewsletterSubscriberRepository newsletterRepo;
     private final StorageService storageService;
     private final RateLimitService rateLimitService;
-    private final HtmlSanitizerService sanitizer;
 
     public PublicController(CompanyProfileRepository companyRepo, BrandingSettingsRepository brandingRepo,
                             ContactInfoRepository contactRepo, SocialLinkRepository socialRepo,
@@ -73,7 +71,7 @@ public class PublicController {
                             LegalDocumentRepository legalRepo, SiteSettingRepository settingRepo,
                             MediaAssetRepository mediaRepo, InquiryRepository inquiryRepo,
                             NewsletterSubscriberRepository newsletterRepo, StorageService storageService,
-                            RateLimitService rateLimitService, HtmlSanitizerService sanitizer) {
+                            RateLimitService rateLimitService) {
         this.companyRepo = companyRepo;
         this.brandingRepo = brandingRepo;
         this.contactRepo = contactRepo;
@@ -103,7 +101,6 @@ public class PublicController {
         this.newsletterRepo = newsletterRepo;
         this.storageService = storageService;
         this.rateLimitService = rateLimitService;
-        this.sanitizer = sanitizer;
     }
 
     @GetMapping("/site-bundle")
@@ -264,14 +261,19 @@ public class PublicController {
     }
 
     @GetMapping("/posts/{slug}")
-    public Map<String, Object> postDetail(@PathVariable String slug) {
+    public Map<String, Object> postDetail(@PathVariable String slug,
+            @CookieValue(name="commenter", required=false) String token, jakarta.servlet.http.HttpServletResponse response) {
         BlogPost p = blogPostRepo.findBySlugAndDeletedAtIsNull(slug)
             .filter(item -> "PUBLISHED".equals(item.getStatus()))
             .orElseThrow(() -> new ResourceNotFoundException("Article not found"));
         Map<Long, String> mediaUrls = mediaRepo.findAll().stream()
             .collect(Collectors.toMap(MediaAsset::getId, MediaAsset::getPublicUrl, (a, b) -> a));
         Map<String, Object> dto = mapBlogPost(p, mediaUrls);
-        dto.put("comments", blogCommentRepo.findByPostIdAndApprovedTrueOrderByCreatedAtDesc(p.getId()));
+        response.setHeader("Cache-Control", "private, no-store");
+        String owner = ownerHash(token);
+        dto.put("comments", blogCommentRepo.visible(p.getId(), owner).stream().map(c -> Map.of(
+            "id", c.getId(), "authorName", c.getAuthorName(), "commentText", c.getCommentText(),
+            "createdAt", c.getCreatedAt(), "approved", c.isApproved(), "mine", c.ownedBy(owner))).toList());
         return dto;
     }
 
@@ -335,7 +337,8 @@ public class PublicController {
     ) {}
 
     @PostMapping("/posts/{slug}/comments")
-    public ResponseEntity<?> submitComment(@PathVariable String slug, @Valid @RequestBody CommentRequest req, HttpServletRequest request) {
+    public ResponseEntity<?> submitComment(@PathVariable String slug, @Valid @RequestBody CommentRequest req, HttpServletRequest request,
+            @CookieValue(name="commenter", required=false) String token) {
         if (req.hpField() != null && !req.hpField().isBlank()) {
             return ResponseEntity.ok(Map.of("message", "Comment submitted for moderation."));
         }
@@ -343,18 +346,66 @@ public class PublicController {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .body(Map.of("status", 429, "message", "Too many requests."));
         }
-        BlogPost post = blogPostRepo.findBySlugAndDeletedAtIsNull(slug)
-            .orElseThrow(() -> new ResourceNotFoundException("Article not found"));
+        BlogPost post = publishedPost(slug);
+        if (ownerHash(token) == null) token = UUID.randomUUID().toString();
         BlogComment c = new BlogComment();
+        c.setOwnerHash(ownerHash(token));
         c.setPostId(post.getId());
         c.setAuthorName(req.authorName().trim());
         c.setAuthorEmail(req.authorEmail().trim().toLowerCase());
         c.setWebsite(req.website());
-        c.setCommentText(sanitizer.sanitize(req.commentText()));
+        c.setCommentText(req.commentText().trim());
         c.setApproved(false);
         blogCommentRepo.save(c);
-        return ResponseEntity.status(HttpStatus.CREATED)
+        var cookie = org.springframework.http.ResponseCookie.from("commenter", token)
+            .httpOnly(true).secure(secureCookies || request.isSecure()).sameSite("Strict")
+            .path("/api/public/posts").maxAge(java.time.Duration.ofDays(365)).build();
+        return ResponseEntity.status(HttpStatus.CREATED).header("Set-Cookie", cookie.toString())
             .body(Map.of("message", "Comment submitted and awaiting moderation."));
+    }
+
+    @org.springframework.beans.factory.annotation.Value("${server.servlet.session.cookie.secure:false}")
+    private boolean secureCookies;
+
+    private static String ownerHash(String token) {
+        if (token == null || !token.matches("[a-f0-9-]{36}")) return null;
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(token.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    private BlogPost publishedPost(String slug) {
+        return blogPostRepo.findBySlugAndDeletedAtIsNull(slug).filter(p -> "PUBLISHED".equals(p.getStatus()))
+            .orElseThrow(() -> new ResourceNotFoundException("Article not found"));
+    }
+
+    private BlogComment ownedComment(String slug, Long id, String token) {
+        Long post = publishedPost(slug).getId();
+        String owner = ownerHash(token);
+        return blogCommentRepo.findById(id).filter(c -> post.equals(c.getPostId()) && c.ownedBy(owner))
+            .orElseThrow(() -> new ResourceNotFoundException("This comment is no longer available to edit."));
+    }
+
+    public record EditComment(@NotBlank @Size(max=2000) String commentText) {}
+
+    @PutMapping("/posts/{slug}/comments/{id}")
+    public Map<String, String> updateComment(@PathVariable String slug, @PathVariable Long id,
+            @CookieValue(name="commenter", required=false) String token, @Valid @RequestBody EditComment edit) {
+        BlogComment comment = ownedComment(slug, id, token);
+        comment.setCommentText(edit.commentText().trim());
+        comment.setApproved(false);
+        blogCommentRepo.save(comment);
+        return Map.of("message", "Your updated comment is awaiting review.");
+    }
+
+    @DeleteMapping("/posts/{slug}/comments/{id}")
+    public Map<String, String> deleteComment(@PathVariable String slug, @PathVariable Long id,
+            @CookieValue(name="commenter", required=false) String token) {
+        blogCommentRepo.delete(ownedComment(slug, id, token));
+        return Map.of("message", "Comment deleted.");
     }
 
     @GetMapping("/media/{*path}")

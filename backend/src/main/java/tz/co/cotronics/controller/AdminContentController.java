@@ -288,12 +288,16 @@ public class AdminContentController {
     }
 
     @GetMapping("/comments")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
     public List<BlogComment> listComments() { return blogCommentRepo.findAllByOrderByCreatedAtDesc(); }
 
     @PatchMapping("/comments/{id}/approve")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
-    public BlogComment approveComment(@PathVariable Long id) {
+    public BlogComment approveComment(@PathVariable Long id, @RequestParam(required = false) Long revision) {
         BlogComment c = blogCommentRepo.findById(id).orElseThrow();
+        if (revision != null && revision != c.getRevision()) {
+            throw new IllegalArgumentException("This comment changed. Review the latest version.");
+        }
         c.setApproved(!c.isApproved());
         return blogCommentRepo.save(c);
     }

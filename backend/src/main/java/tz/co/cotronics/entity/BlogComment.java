@@ -14,6 +14,14 @@ public class BlogComment extends BaseTimestampEntity {
     @Column(name = "comment_text", nullable = false, columnDefinition = "TEXT") private String commentText;
     @Column(name = "is_approved", nullable = false) private boolean approved = false;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "owner_hash") private String ownerHash;
+    @Version private long revision;
+
+    public long getRevision() { return revision; }
+    public boolean ownedBy(String hash) { return hash != null && hash.equals(ownerHash); }
+    public void setOwnerHash(String hash) { this.ownerHash = hash; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getPostId() { return postId; }

@@ -77,6 +77,39 @@ class CotronicsApiIntegrationTest {
     }
 
     @Test
+    void onlyTheOriginalBrowserCanSeePendingCommentsAndChangeThem() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String slug = mapper.readTree(mockMvc.perform(get("/api/public/posts")).andReturn()
+            .getResponse().getContentAsString()).at("/items/0/slug").asText();
+        String url = "/api/public/posts/" + slug;
+        var result = mockMvc.perform(post(url + "/comments").contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"authorName":"Reader","authorEmail":"a@example.org","commentText":"Original text"}
+                """)).andExpect(status().isCreated()).andReturn();
+        var cookie = result.getResponse().getCookie("commenter");
+        org.junit.jupiter.api.Assertions.assertTrue(cookie.isHttpOnly());
+        var own = mockMvc.perform(get(url).cookie(cookie)).andExpect(jsonPath("$.comments[0].mine").value(true))
+            .andExpect(jsonPath("$.comments[0].authorEmail").doesNotExist())
+            .andExpect(jsonPath("$.comments[0].ownerHash").doesNotExist()).andReturn();
+        String id = mapper.readTree(own.getResponse().getContentAsString()).at("/comments/0/id").asText();
+        String item = url + "/comments/" + id;
+        var stranger = new jakarta.servlet.http.Cookie("commenter", java.util.UUID.randomUUID().toString());
+        String edit = "{\"commentText\":\"Updated text\"}";
+        mockMvc.perform(get(url).cookie(stranger)).andExpect(jsonPath("$.comments[?(@.authorName == 'Reader')]").isEmpty());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(item)
+            .cookie(stranger).contentType(MediaType.APPLICATION_JSON).content(edit)).andExpect(status().isNotFound());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(item))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(item)
+            .cookie(cookie).contentType(MediaType.APPLICATION_JSON).content(edit)).andExpect(status().isOk());
+        mockMvc.perform(get(url).cookie(cookie)).andExpect(jsonPath("$.comments[0].commentText").value("Updated text"))
+            .andExpect(jsonPath("$.comments[0].approved").value(false));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(item)
+            .cookie(cookie)).andExpect(status().isOk());
+        mockMvc.perform(get(url).cookie(cookie)).andExpect(jsonPath("$.comments[?(@.mine == true)]").isEmpty());
+    }
+
+    @Test
     void publicSiteBundleReturnsSeededCompanyAndBranding() throws Exception {
         mockMvc.perform(get("/api/public/site-bundle"))
             .andExpect(status().isOk())
