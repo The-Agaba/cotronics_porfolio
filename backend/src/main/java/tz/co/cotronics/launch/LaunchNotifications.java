@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import tz.co.cotronics.security.AuditService;
+import tz.co.cotronics.issues.SiteIssues;
 
 @Service
 @EnableScheduling
@@ -19,15 +19,15 @@ public class LaunchNotifications {
     private final JdbcTemplate db;
     private final TransactionTemplate transaction;
     private final JavaMailSender mail;
-    private final AuditService audit;
+    private final SiteIssues issues;
     private final String from;
     private final String site;
 
-    public LaunchNotifications(JdbcTemplate db, TransactionTemplate transaction, JavaMailSender mail, AuditService audit,
+    public LaunchNotifications(JdbcTemplate db, TransactionTemplate transaction, JavaMailSender mail, SiteIssues issues,
             @Value("${app.mail.from}") String from, @Value("${app.site-url}") String site) {
         this.db = db;
         this.mail = mail;
-        this.audit = audit;
+        this.issues = issues;
         this.transaction = transaction;
         this.from = from;
         this.site = site.replaceAll("/+$", "");
@@ -62,7 +62,7 @@ public class LaunchNotifications {
                 update launch_alert set retry_at=now()+interval '1 minute'*least(60,(attempts+1)*5),
                 attempts=attempts+1 where campaign=? and email=?
                 """, alert.campaign(), alert.email());
-            audit.log("DELIVERY_RETRY", "Launch notification", null, "{}");
+            issues.record("Launch notification", "Email delivery failed. Retry scheduled.");
             return false;
         }
         db.update("delete from launch_alert where campaign=? and email=?", alert.campaign(), alert.email());

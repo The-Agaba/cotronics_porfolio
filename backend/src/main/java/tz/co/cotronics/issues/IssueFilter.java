@@ -25,8 +25,12 @@ public class IssueFilter extends OncePerRequestFilter {
             if (status >= 400 && !request.getRequestURI().equals("/api/public/issues") &&
                 !(status == 401 && request.getRequestURI().equals("/api/auth/me"))) {
                 String route = pattern == null ? "Access or routing" : pattern.toString();
+                String method = switch (request.getMethod()) {
+                    case "GET", "POST", "DELETE", "PUT", "PATCH", "HEAD", "OPTIONS" -> request.getMethod();
+                    default -> "OTHER";
+                };
                 Object category = request.getAttribute("issueType");
-                issues.record(request.getMethod()+" "+route, status + (category == null ? "" : " · " + category));
+                issues.record(method+" "+route, status + (category == null ? "" : " · " + category));
             }
         }
     }

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { publicApi } from '../api/client';
 import { SiteBundle } from '../types/site';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';

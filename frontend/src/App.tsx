@@ -50,7 +50,7 @@ const ScrollToRouteTarget: React.FC = () => {
 const PublicRoutes: React.FC = () => {
   const { data: bundle, isLoading, isError } = useSiteBundle();
 
-  if (isLoading) return <Preloader />;
+  if (isLoading) return <Preloader pending />;
   if (isError || !bundle) return <RetryPage />;
 
   return (
@@ -96,7 +96,7 @@ export const App: React.FC = () => (
       <ScrollToRouteTarget />
       <Routes>
         <Route path="/admin/*" element={
-          <React.Suspense fallback={<Preloader />}>
+          <React.Suspense fallback={<Preloader pending />}>
             <AdminRoutes />
           </React.Suspense>
         } />

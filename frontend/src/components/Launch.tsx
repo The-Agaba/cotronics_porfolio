@@ -35,9 +35,13 @@ function useRemaining(launch?: Launch, syncedAt = 0) {
     if (!launch) return;
     const tick = () => setNow(Date.now());
     tick();
-    const timer = setInterval(tick, 1000);
+    if (Date.now() >= deadline) return;
+    const timer = setInterval(() => {
+      tick();
+      if (Date.now() >= deadline) clearInterval(timer);
+    }, 1000);
     return () => clearInterval(timer);
-  }, [launch]);
+  }, [launch, deadline]);
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
 
