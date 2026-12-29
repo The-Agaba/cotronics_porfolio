@@ -16,6 +16,8 @@ function meta(name: string, value: string) {
   if (!tag.isConnected) document.head.appendChild(tag);
 }
 
+let siteOrigin: string | undefined;
+
 export function PublicMetadata({ bundle }: { bundle: SiteBundle }) {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -31,9 +33,13 @@ export function PublicMetadata({ bundle }: { bundle: SiteBundle }) {
     const title = (!missing && !detail && settings?.metaTitle) || `${heading} | ${bundle.company.name}`;
     const description = (project?.summary || post?.excerpt || service?.shortDescription || settings?.metaDescription ||
       bundle.company.tagline).replace(/\s+/g, ' ').trim().slice(0, 180);
+    const existing = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    siteOrigin ??= existing?.href ? new URL(existing.href).origin : window.location.origin;
+    const base = siteOrigin;
+    existing?.remove();
     const canonical = document.createElement('link');
     canonical.rel = 'canonical';
-    canonical.href = window.location.origin + (path || '/');
+    canonical.href = base + (path || '/');
     if (!missing) document.head.appendChild(canonical);
     document.title = title;
     meta('robots', missing || section === 'coming-soon' ? 'noindex, follow' : settings?.robots || 'index, follow');
@@ -45,10 +51,21 @@ export function PublicMetadata({ bundle }: { bundle: SiteBundle }) {
     const image = project?.previewImageUrl || project?.mediaUrl || post?.coverMediaUrl || service?.mediaUrl || bundle.branding.logoDarkUrl;
     if (image && /^(?:https?:\/\/|\/(?!\/))/i.test(image)) {
       try {
-        meta('og:image', new URL(image, window.location.origin).href);
+        meta('og:image', new URL(image, base).href);
       } catch { /* The title and summary remain usable without a sharing image. */ }
     }
+    const schema = document.getElementById('page-schema') || document.createElement('script');
+    schema.id = 'page-schema';
+    schema.setAttribute('type', 'application/ld+json');
+    schema.textContent = JSON.stringify({
+      '@context':'https://schema.org', '@type':post ? 'Article' : 'WebPage', name:heading,
+      description, url:canonical.href, publisher:{'@type':'Organization',name:bundle.company.name,url:base},
+      ...(post ? {headline:heading, datePublished:post.publishedAt, author:{'@type':'Person',name:post.authorName}} : {}),
+      image:document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content,
+    });
+    if (!missing && !schema.isConnected) document.head.appendChild(schema);
     return () => {
+      schema.remove();
       canonical.remove();
       document.head.querySelectorAll('meta[property^="og:"]').forEach(tag => tag.remove());
     };

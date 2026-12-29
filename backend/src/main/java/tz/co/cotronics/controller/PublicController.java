@@ -429,20 +429,32 @@ public class PublicController {
             .body(resource);
     }
 
+    @org.springframework.beans.factory.annotation.Value("${app.site-url}")
+    private String siteUrl;
+
+    @GetMapping(value = "/robots.txt", produces = MediaType.TEXT_PLAIN_VALUE)
+    public String robots() {
+        return "User-agent: *\nDisallow: /admin\nDisallow: /api/admin/\nDisallow: /api/auth/\nSitemap: "
+            + siteUrl.replaceAll("/+$", "") + "/sitemap.xml\n";
+    }
+
     @GetMapping(value = "/sitemap.xml", produces = MediaType.APPLICATION_XML_VALUE)
     public String sitemap() {
-        String base = "https://www.co-tronicstechnology.co.tz";
+        String base = org.springframework.web.util.HtmlUtils.htmlEscape(siteUrl.replaceAll("/+$", ""));
+        Set<String> hidden = seoRepo.findAll().stream().filter(s -> s.getRobots().toLowerCase(Locale.ROOT).contains("noindex"))
+            .map(SeoMetadata::getPageSlug).collect(Collectors.toSet());
         StringBuilder sb = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
         for (String r : List.of("/", "/about", "/services", "/portfolio", "/team", "/pricing", "/faq", "/blog", "/contact")) {
+            if (hidden.contains(r.equals("/") ? "home" : r.substring(1))) continue;
             sb.append("  <url><loc>").append(base).append(r).append("</loc></url>\n");
         }
-        serviceRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED")
-            .forEach(s -> sb.append("  <url><loc>").append(base).append("/services/").append(s.getSlug()).append("</loc></url>\n"));
-        portfolioRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED")
-            .forEach(p -> sb.append("  <url><loc>").append(base).append("/portfolio/").append(p.getSlug()).append("</loc></url>\n"));
-        blogPostRepo.findByDeletedAtIsNullAndStatusOrderByPublishedAtDesc("PUBLISHED")
-            .forEach(b -> sb.append("  <url><loc>").append(base).append("/blog/").append(b.getSlug()).append("</loc></url>\n"));
+        if (!hidden.contains("services")) serviceRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED")
+            .forEach(s -> sb.append("  <url><loc>").append(base).append("/services/").append(org.springframework.web.util.UriUtils.encodePathSegment(s.getSlug(), java.nio.charset.StandardCharsets.UTF_8).replace("&","&amp;")).append("</loc></url>\n"));
+        if (!hidden.contains("portfolio")) portfolioRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED")
+            .forEach(p -> sb.append("  <url><loc>").append(base).append("/portfolio/").append(org.springframework.web.util.UriUtils.encodePathSegment(p.getSlug(), java.nio.charset.StandardCharsets.UTF_8).replace("&","&amp;")).append("</loc></url>\n"));
+        if (!hidden.contains("blog")) blogPostRepo.findByDeletedAtIsNullAndStatusOrderByPublishedAtDesc("PUBLISHED")
+            .forEach(b -> sb.append("  <url><loc>").append(base).append("/blog/").append(org.springframework.web.util.UriUtils.encodePathSegment(b.getSlug(), java.nio.charset.StandardCharsets.UTF_8).replace("&","&amp;")).append("</loc></url>\n"));
         sb.append("</urlset>");
         return sb.toString();
     }

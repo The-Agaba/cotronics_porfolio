@@ -174,6 +174,25 @@ class CotronicsApiIntegrationTest {
     }
 
     @Test
+    void botsReceivePublicInformationBeforeScriptsRun() throws Exception {
+        mockMvc.perform(get("/robots.txt")).andExpect(status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string(org.hamcrest.Matchers.containsString("/sitemap.xml")));
+        mockMvc.perform(get("/sitemap.xml")).andExpect(status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string(org.hamcrest.Matchers.containsString("/portfolio/esp32-smart-sensor-node")));
+        mockMvc.perform(get("/portfolio/esp32-smart-sensor-node")).andExpect(status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string(org.hamcrest.Matchers.containsString("ESP32 Smart Sensor")))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string(org.hamcrest.Matchers.containsString("application/ld+json")));
+        mockMvc.perform(get("/portfolio/no-such-project")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/admin/login")).andExpect(status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                .string("X-Robots-Tag","noindex, nofollow"));
+    }
+
+    @Test
     void publicSiteBundleReturnsSeededCompanyAndBranding() throws Exception {
         mockMvc.perform(get("/api/public/site-bundle"))
             .andExpect(status().isOk())

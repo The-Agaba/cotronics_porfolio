@@ -27,3 +27,9 @@ Desktop.ini
 *.log
 *.tmp
 *.swp
+/target/
+/CO-company profile1.pdf
+/DOC-20261221-WA0000.pdf
+/AUDIT.md
+/CONTENT_CHECKLIST.md
+/template-to-fullstack-mega-prompt.md
