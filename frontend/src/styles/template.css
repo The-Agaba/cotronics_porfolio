@@ -171,7 +171,7 @@ p {
   z-index: 1;
   color: #ffffff;
   background-color: var(--brand-primary);
-  transition: box-shadow .2s ease;
+  transition: color .24s ease, box-shadow .2s ease;
   border-radius: var(--radius-btn);
   font-weight: 600;
   font-size: 16px;
@@ -193,23 +193,18 @@ p {
   --action-ink: var(--brand-secondary);
 }
 
-.default-btn .ripple-span,
-.default-btn-one .ripple-span,
-.default-btn-two .ripple-span {
+:is(.default-btn, .default-btn-one, .default-btn-two)::before {
+  content: "";
   position: absolute;
-  display: block;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
-  background-color: inherit;
+  inset: 0;
+  background-color: var(--action-hover, var(--brand-secondary));
   pointer-events: none;
-  transition: width 0.5s ease-in-out, height 0.5s ease-in-out;
-  transform: translate(-50%, -50%);
+  clip-path: circle(0% at var(--fill-x, 50%) var(--fill-y, 50%));
+  transition: clip-path .52s cubic-bezier(.35, 0, .25, 1);
   z-index: -1;
 }
 
 :is(.default-btn, .default-btn-one, .default-btn-two):is(:hover, :focus-visible):not(:disabled) {
-  background-color: color-mix(in srgb, var(--action-hover, var(--brand-secondary)) 90%, white);
   color: var(--action-ink, white);
 }
 
@@ -218,10 +213,8 @@ p {
   outline-offset: 3px;
 }
 
-:is(.default-btn, .default-btn-one, .default-btn-two):hover:not(:disabled) .ripple-span {
-  background-color: var(--action-hover, var(--brand-secondary));
-  width: 260%;
-  height: 562.5px;
+:is(.default-btn, .default-btn-one, .default-btn-two):is(:hover, :focus-visible):not(:disabled)::before {
+  clip-path: circle(145% at var(--fill-x, 50%) var(--fill-y, 50%));
 }
 
 /* Navbar */
@@ -415,10 +408,6 @@ p {
 
 .hero-contact-icon {
   font-size: 15px;
-}
-
-.home-section .hero-contact-button .ripple-span {
-  display: none;
 }
 
 .hero-wave-bottom {
