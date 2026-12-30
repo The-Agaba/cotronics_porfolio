@@ -5,15 +5,14 @@ export const Preloader: React.FC<{ logoUrl?: string; pending?: boolean }> = ({ l
 
   useEffect(() => {
     if (pending) return;
-    const t = setTimeout(() => setDone(true), 450);
+    const t = setTimeout(() => setDone(true), 650);
     return () => clearTimeout(t);
   }, [pending]);
 
   return (
     <div className={`preloader ${done ? 'preloader-deactivate' : ''}`} aria-hidden={done}>
-      {logoUrl ? (
-        <img src={logoUrl} alt="CO-TRONICS" style={{ height: '56px', marginBottom: '58px' }} />
-      ) : null}
+      <img src={logoUrl || '/api/public/media/seed/logo-light.png'} alt="CO-TRONICS"
+        style={{ height: '56px', marginBottom: '84px' }} />
       <div className="loader-box" role="status" aria-label="Loading" />
     </div>
   );
