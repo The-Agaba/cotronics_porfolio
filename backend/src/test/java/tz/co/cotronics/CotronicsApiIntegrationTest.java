@@ -52,11 +52,12 @@ class CotronicsApiIntegrationTest {
     @MockitoBean
     private org.springframework.mail.javamail.JavaMailSender sender;
 
-    @Autowired private tz.co.cotronics.launch.LaunchNotifications delivery;
+    @Autowired private tz.co.cotronics.newsletter.NewsletterDelivery delivery;
     @Autowired private org.springframework.jdbc.core.JdbcTemplate db;
 
     @Test
     @WithMockUser(roles = "SUPER_ADMIN")
+    @org.springframework.transaction.annotation.Transactional
     void launchEditsRescheduleOneOptInAndDeliverOnce() throws Exception {
         var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
         String path = "/api/admin/launch";
@@ -68,15 +69,15 @@ class CotronicsApiIntegrationTest {
             .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(upcoming)).andExpect(status().isOk()).andReturn();
         var active = mapper.readTree(first.getResponse().getContentAsString());
         for (int i=0;i<2;i++) mockMvc.perform(post("/api/public/launch/notify").contentType(MediaType.APPLICATION_JSON)
-            .content("{\"email\":\"reader@example.org\",\"campaign\":\"" + active.get("campaign").asText() + "\"}"))
+            .content("{\"email\":\"reader@example.org\",\"consent\":true,\"campaign\":\"" + active.get("campaign").asText() + "\"}"))
             .andExpect(status().isOk());
         delivery.sendDue();
         org.mockito.Mockito.verifyNoInteractions(sender);
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path)
             .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(upcoming)).andExpect(status().isBadRequest());
         String arrived = """
-            {"heading":"Device","description":"New release","arrivesAt":"2020-01-01T00:00:00Z","revision":%d}
-            """.formatted(active.get("revision").asLong());
+            {"heading":"Device","description":"New release","arrivesAt":"%s","revision":%d}
+            """.formatted(java.time.Instant.now(),active.get("revision").asLong());
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path)
             .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(arrived)).andExpect(status().isOk());
         delivery.sendDue();
@@ -87,8 +88,81 @@ class CotronicsApiIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "EDITOR")
+    @org.springframework.transaction.annotation.Transactional
+    void onlyNewPublicationsNotifyAndNewsletterLinksWork() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String signup = "/api/public/newsletter/subscribe";
+        mockMvc.perform(post(signup).contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"Test@EXAMPLE.org\"}"))
+            .andExpect(status().isOk());
+        mockMvc.perform(get("/api/admin/newsletter").param("q","test@example.org"))
+            .andExpect(jsonPath("$.totalItems").value(1));
+        String blog = "/api/admin/content/blog";
+        var draft = mapper.createObjectNode().put("title","Sensors & IoT").put("excerpt","Ready for field testing.")
+            .put("status","DRAFT").put("contentHtml","Testing in Dodoma");
+        var saved = mockMvc.perform(post(blog).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(draft.toString()))
+            .andExpect(status().isOk()).andReturn();
+        draft.put("id", mapper.readTree(saved.getResponse().getContentAsString()).get("id").asLong());
+        delivery.sendDue();
+        org.mockito.Mockito.verifyNoInteractions(sender);
+        draft.put("status","PUBLISHED").put("coverMediaId", db.queryForObject("select min(id) from media_assets",Long.class));
+        for (String state : java.util.List.of("PUBLISHED","DRAFT","PUBLISHED")) {
+            draft.put("status",state);
+            mockMvc.perform(post(blog).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(draft.toString()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.slug").value("sensors-iot"));
+        }
+        delivery.sendDue();
+        delivery.sendDue();
+        var message = org.mockito.ArgumentCaptor.forClass(org.springframework.mail.SimpleMailMessage.class);
+        org.mockito.Mockito.verify(sender).send(message.capture());
+        var letter = message.getValue();
+        org.junit.jupiter.api.Assertions.assertEquals("New article: Sensors & IoT",letter.getSubject());
+        org.junit.jupiter.api.Assertions.assertEquals("test@example.org",letter.getTo()[0]);
+        org.junit.jupiter.api.Assertions.assertTrue(letter.getText().contains("Ready for field testing."));
+        String link = letter.getText().lines().filter(l -> l.contains("/blog/")).findFirst().orElseThrow();
+        org.junit.jupiter.api.Assertions.assertTrue(URI.create(link).isAbsolute());
+        org.junit.jupiter.api.Assertions.assertEquals("/blog/sensors-iot",URI.create(link).getPath());
+        mockMvc.perform(get("/api/public/posts/sensors-iot")).andExpect(status().isOk());
+        String token = letter.getText().split("#")[1];
+        String manual = """
+            {"subject":"Studio update","body":"Our new space","requestId":"%s"}
+            """.formatted(java.util.UUID.randomUUID());
+        for (int n=0; n<2; n++) mockMvc.perform(post("/api/admin/newsletters").with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(manual)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/admin/newsletters")).andExpect(jsonPath("$.active").value(1))
+            .andExpect(jsonPath("$.history.length()").value(2));
+        mockMvc.perform(post("/api/public/newsletter/unsubscribe").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"token\":\""+token+"\"}")).andExpect(status().isOk());
+        delivery.sendDue();
+        org.mockito.Mockito.verifyNoMoreInteractions(sender);
+        mockMvc.perform(get("/api/admin/newsletters")).andExpect(jsonPath("$.active").value(0));
+    }
+
+    @Test
+    @WithMockUser(roles="SUPER_ADMIN")
+    @org.springframework.transaction.annotation.Transactional
+    void manualNewsletterRetriesIndividuallyAndRecordsStatus() throws Exception {
+        mockMvc.perform(post("/api/public/newsletter/subscribe").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"email\":\"manual@example.org\"}")).andExpect(status().isOk());
+        mockMvc.perform(post("/api/admin/newsletters").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("""
+            {"subject":"Workshop","body":"Open for visitors","requestId":"%s"}
+            """.formatted(java.util.UUID.randomUUID()))).andExpect(status().isOk());
+        org.mockito.Mockito.doThrow(new org.springframework.mail.MailSendException("test")).doNothing().when(sender)
+            .send(org.mockito.ArgumentMatchers.any(org.springframework.mail.SimpleMailMessage.class));
+        delivery.sendDue();
+        delivery.sendDue();
+        mockMvc.perform(get("/api/admin/newsletters")).andExpect(jsonPath("$.history[0].sent").value(0));
+        db.update("update newsletter_delivery set retry_at=now()");
+        delivery.sendDue();
+        mockMvc.perform(get("/api/admin/newsletters")).andExpect(jsonPath("$.history[0].sent").value(1));
+        org.mockito.Mockito.verify(sender,org.mockito.Mockito.times(2)).send(org.mockito.ArgumentMatchers.any(org.springframework.mail.SimpleMailMessage.class));
+    }
+
+    @Test
     @WithMockUser(roles = "VIEWER")
     void viewerCannotScheduleLaunch() throws Exception {
+        mockMvc.perform(post("/api/admin/newsletters").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            .content("{}")).andExpect(status().isForbidden());
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/admin/launch")
             .with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
     }

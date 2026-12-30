@@ -69,7 +69,8 @@ public class SitePages {
     public ResponseEntity<String> page(HttpServletRequest request, @PathVariable(required=false) String slug) throws IOException {
         String path = request.getRequestURI().replaceFirst("^/home-[2-8]$", "/").replaceFirst("^/blog-sidebar$", "/blog");
         String area = path.equals("/") ? "home" : path.split("/")[1];
-        if ("admin".equals(area)) return ResponseEntity.ok().header("X-Robots-Tag","noindex, nofollow").body(html);
+        if ("admin".equals(area) || "unsubscribe".equals(area)) return ResponseEntity.ok()
+            .cacheControl(CacheControl.noStore()).header("X-Robots-Tag","noindex, nofollow").body(html);
 
         Page item = slug == null ? null : detail(area, slug).orElse(null);
         boolean missing = !LABELS.containsKey(area) || (slug != null && item == null);

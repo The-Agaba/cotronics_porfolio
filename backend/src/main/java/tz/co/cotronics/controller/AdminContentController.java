@@ -32,6 +32,7 @@ public class AdminContentController {
     private final FaqItemRepository faqRepo;
     private final BlogCategoryRepository blogCatRepo;
     private final BlogPostRepository blogPostRepo;
+    private final tz.co.cotronics.newsletter.NewsletterService newsletters;
     private final BlogCommentRepository blogCommentRepo;
     private final CareerOpeningRepository careerRepo;
     private final EventItemRepository eventRepo;
@@ -45,6 +46,7 @@ public class AdminContentController {
                                   PartnerRepository partnerRepo, StatisticItemRepository statRepo,
                                   FaqItemRepository faqRepo, BlogCategoryRepository blogCatRepo,
                                   BlogPostRepository blogPostRepo, BlogCommentRepository blogCommentRepo,
+                                  tz.co.cotronics.newsletter.NewsletterService newsletters,
                                   CareerOpeningRepository careerRepo, EventItemRepository eventRepo,
                                   HtmlSanitizerService sanitizer, AuditService auditService, ObjectMapper objectMapper) {
         this.serviceRepo = serviceRepo;
@@ -59,6 +61,7 @@ public class AdminContentController {
         this.faqRepo = faqRepo;
         this.blogCatRepo = blogCatRepo;
         this.blogPostRepo = blogPostRepo;
+        this.newsletters = newsletters;
         this.blogCommentRepo = blogCommentRepo;
         this.careerRepo = careerRepo;
         this.eventRepo = eventRepo;
@@ -266,7 +269,30 @@ public class AdminContentController {
 
     @PostMapping("/blog")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    @org.springframework.transaction.annotation.Transactional
     public BlogPost saveBlog(@RequestBody BlogPost req) {
+        if (req.getTitle() == null || req.getTitle().isBlank() || req.getTitle().length()>255 ||
+                req.getTitle().matches("(?s).*[\r\n].*")) throw new IllegalArgumentException("Enter an article title on one line.");
+        boolean published = "PUBLISHED".equals(req.getStatus());
+        if (!published && !"DRAFT".equals(req.getStatus())) throw new IllegalArgumentException("Choose Draft or Published.");
+        if (req.getExcerpt()==null) req.setExcerpt("");
+        if (published && req.getExcerpt().isBlank()) throw new IllegalArgumentException("Add a short summary for newsletter readers.");
+        BlogPost existing = req.getId()==null ? null : blogPostRepo.findById(req.getId())
+            .filter(b -> b.getDeletedAt()==null).orElseThrow(() -> new ResourceNotFoundException("Article not found"));
+        // Keep links sent to readers stable, even when a title changes.
+        String slug = existing != null ? existing.getSlug() : req.getSlug();
+        if (slug == null || slug.isBlank()) {
+            slug = req.getTitle().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+","-")
+                .replaceAll("(^-|-$)","");
+            if (slug.isBlank()) slug = "article";
+            slug = slug.substring(0, Math.min(160,slug.length()));
+            if (blogPostRepo.existsBySlug(slug)) slug += "-" + java.util.UUID.randomUUID().toString().substring(0,8);
+        }
+        if (!slug.matches("[A-Za-z0-9_-]{1,180}")) throw new IllegalArgumentException("Use letters, numbers and hyphens for the article link.");
+        if (existing == null && blogPostRepo.existsBySlug(slug)) throw new IllegalArgumentException("This article address is already in use.");
+        req.setSlug(slug);
+        req.setDeletedAt(null);
+        req.setPublishedAt(existing == null ? null : existing.getPublishedAt());
         req.setContentHtml(sanitizer.sanitize(req.getContentHtml()));
         if ("PUBLISHED".equals(req.getStatus()) && req.getCoverMediaId() == null) {
             throw new IllegalArgumentException("Published blog posts require a cover image");
@@ -274,7 +300,8 @@ public class AdminContentController {
         if (req.getPublishedAt() == null && "PUBLISHED".equals(req.getStatus())) {
             req.setPublishedAt(Instant.now());
         }
-        BlogPost saved = blogPostRepo.save(req);
+        BlogPost saved = blogPostRepo.saveAndFlush(req);
+        if (published) newsletters.announce(saved);
         auditService.log("SAVE", "BlogPost", String.valueOf(saved.getId()), "{}");
         return saved;
     }
@@ -285,6 +312,7 @@ public class AdminContentController {
         BlogPost p = blogPostRepo.findById(id).orElseThrow();
         p.setDeletedAt(Instant.now());
         blogPostRepo.save(p);
+        auditService.log("DELETE","BlogPost",String.valueOf(id),"{}");
     }
 
     @GetMapping("/comments")

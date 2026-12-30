@@ -53,7 +53,7 @@ public class PublicController {
     private final SiteSettingRepository settingRepo;
     private final MediaAssetRepository mediaRepo;
     private final InquiryRepository inquiryRepo;
-    private final NewsletterSubscriberRepository newsletterRepo;
+    private final tz.co.cotronics.newsletter.NewsletterService newsletter;
     private final StorageService storageService;
     private final RateLimitService rateLimitService;
 
@@ -70,7 +70,7 @@ public class PublicController {
                             EventItemRepository eventRepo, SeoMetadataRepository seoRepo,
                             LegalDocumentRepository legalRepo, SiteSettingRepository settingRepo,
                             MediaAssetRepository mediaRepo, InquiryRepository inquiryRepo,
-                            NewsletterSubscriberRepository newsletterRepo, StorageService storageService,
+                            tz.co.cotronics.newsletter.NewsletterService newsletter, StorageService storageService,
                             RateLimitService rateLimitService) {
         this.companyRepo = companyRepo;
         this.brandingRepo = brandingRepo;
@@ -98,7 +98,7 @@ public class PublicController {
         this.settingRepo = settingRepo;
         this.mediaRepo = mediaRepo;
         this.inquiryRepo = inquiryRepo;
-        this.newsletterRepo = newsletterRepo;
+        this.newsletter = newsletter;
         this.storageService = storageService;
         this.rateLimitService = rateLimitService;
     }
@@ -319,12 +319,7 @@ public class PublicController {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .body(Map.of("status", 429, "message", "Too many requests. Please try again shortly."));
         }
-        String email = req.email().trim().toLowerCase();
-        NewsletterSubscriber sub = newsletterRepo.findByEmailIgnoreCase(email).orElseGet(NewsletterSubscriber::new);
-        sub.setEmail(email);
-        sub.setActive(true);
-        sub.setUnsubscribedAt(null);
-        newsletterRepo.save(sub);
+        newsletter.subscribe(req.email());
         return ResponseEntity.ok(Map.of("message", "Thank you for subscribing to CO-TRONICS updates!"));
     }
 
