@@ -9,7 +9,8 @@ CO-TRONICS brings 3D printing, embedded electronics and software development tog
 ## Explore the work
 
 - **Portfolio** · Browse hardware and software by category. Open product photos, read project details or visit a featured website from its preview card.
-- **Services** · Follow the path from an early circuit design to an assembled, tested product. Compare services and request a quote.
+- **Services** · Follow the path from an early circuit design to an assembled, tested product. Compare packages and contact the team to negotiate pricing.
+- **FAQs** · Find answers to common questions. Editors can add, revise, publish or remove questions and answers.
 - **Articles** · Read updates, join moderated conversations and revise or remove your own comments from the same browser.
 - **Launches** · Follow the countdown and select **Notify me** to join the newsletter. Each launch announcement stays visible for 30 days or until the next countdown.
 - **Newsletter** · Get launch announcements, company updates and short previews of new articles with a direct reading link. Every email includes an unsubscribe option.

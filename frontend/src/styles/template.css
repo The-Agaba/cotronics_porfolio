@@ -1327,6 +1327,7 @@ p {
 }
 
 .faq-accordion-btn {
+  gap: 16px;
   width: 100%;
   text-align: left;
   background: transparent;
@@ -1341,6 +1342,11 @@ p {
   align-items: center;
   cursor: pointer;
 }
+
+.faq-accordion-btn span, .faq-answer { overflow-wrap: anywhere; }
+.faq-answer { white-space: pre-line; }
+.faq-accordion-btn:is(:hover, :focus-visible) { color: var(--brand-primary); }
+.faq-accordion-btn:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
 /* Footer */
 .footer-subscribe-wrapper {

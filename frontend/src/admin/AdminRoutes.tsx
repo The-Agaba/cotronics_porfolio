@@ -1,4 +1,5 @@
 import { AdminLaunchPage } from './AdminLaunchPage';
+import { AdminFaqPage } from './AdminFaqPage';
 import { AdminNewsletterPage } from './AdminNewsletterPage';
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
@@ -134,6 +135,7 @@ export default function AdminRoutes() {
           }
         />
         <Route path="launch" element={<AdminRoleGate roles={['SUPER_ADMIN','EDITOR']}><AdminLaunchPage /></AdminRoleGate>} />
+        <Route path="faqs" element={<AdminRoleGate roles={['SUPER_ADMIN','EDITOR']}><AdminFaqPage /></AdminRoleGate>} />
         <Route path="inbox" element={<AdminInboxPage />} />
         <Route path="newsletter" element={<AdminRoleGate roles={['SUPER_ADMIN','EDITOR']}><AdminNewsletterPage /></AdminRoleGate>} />
         <Route path="media" element={<AdminMediaPage />} />

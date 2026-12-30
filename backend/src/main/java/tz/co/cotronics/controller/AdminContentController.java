@@ -4,6 +4,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import tz.co.cotronics.dto.PageResponse;
 import tz.co.cotronics.entity.*;
 import tz.co.cotronics.portfolio.PortfolioService;
@@ -238,24 +240,45 @@ public class AdminContentController {
 
     // --- FAQs ---
     @GetMapping("/faqs")
-    public PageResponse<FaqItem> listFaqs(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "30") int size) {
-        return toPage(faqRepo.findByDeletedAtIsNullOrderBySortOrderAsc(PageRequest.of(page, size)));
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public PageResponse<FaqItem> listFaqs(@RequestParam(defaultValue = "0") int page,
+                                          @RequestParam(defaultValue = "30") int size,
+                                          @RequestParam(defaultValue = "") String q) {
+        return toPage(faqRepo.search(q.strip(),PageRequest.of(Math.max(0,page),Math.clamp(size,1,100))));
+    }
+
+    public record FaqInput(Long id, @NotBlank @Size(max=500) String question, @NotBlank String answer,
+                           @Size(max=120) String category, @Min(0) Integer sortOrder,
+                           @Pattern(regexp="PUBLISHED|DRAFT") String status) {}
+
+    private FaqItem activeFaq(long id) {
+        return faqRepo.findById(id).filter(f -> f.getDeletedAt()==null)
+            .orElseThrow(() -> new ResourceNotFoundException("This FAQ is no longer available."));
     }
 
     @PostMapping("/faqs")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
-    public FaqItem saveFaq(@RequestBody FaqItem req) {
-        FaqItem saved = faqRepo.save(req);
+    @org.springframework.transaction.annotation.Transactional
+    public FaqItem saveFaq(@Valid @RequestBody FaqInput req) {
+        FaqItem faq = req.id()==null ? new FaqItem() : activeFaq(req.id());
+        faq.setQuestion(req.question().strip());
+        faq.setAnswer(req.answer().strip());
+        if (req.category()!=null) faq.setCategory(req.category().isBlank() ? "General" : req.category().strip());
+        if (req.sortOrder()!=null) faq.setSortOrder(req.sortOrder());
+        if (req.status()!=null) faq.setStatus(req.status());
+        FaqItem saved = faqRepo.save(faq);
         auditService.log("SAVE", "FaqItem", String.valueOf(saved.getId()), "{}");
         return saved;
     }
 
     @DeleteMapping("/faqs/{id}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    @org.springframework.transaction.annotation.Transactional
     public void deleteFaq(@PathVariable Long id) {
-        FaqItem f = faqRepo.findById(id).orElseThrow();
+        FaqItem f = activeFaq(id);
         f.setDeletedAt(Instant.now());
         faqRepo.save(f);
+        auditService.log("DELETE", "FaqItem", String.valueOf(id), "{}");
     }
 
     // --- Blog ---

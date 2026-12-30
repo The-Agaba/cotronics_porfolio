@@ -202,7 +202,7 @@ public class PublicController {
                 "logoUrl", mediaUrls.getOrDefault(p.getLogoId(), "")
             )).toList());
         result.put("statistics", statRepo.findByVisibleTrueOrderBySortOrderAsc());
-        result.put("faqs", faqRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED"));
+        result.put("faqs", faqRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAscIdAsc("PUBLISHED"));
         result.put("blogCategories", blogCatRepo.findAll());
         result.put("blogPosts", blogPostRepo.findByDeletedAtIsNullAndStatusOrderByPublishedAtDesc("PUBLISHED").stream()
             .map(b -> mapBlogPost(b, mediaUrls)).toList());

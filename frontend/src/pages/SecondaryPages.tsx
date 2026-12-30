@@ -66,15 +66,20 @@ export const FaqPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
       <PageBanner title="Frequently Asked Questions" breadcrumb="FAQ" />
       <section className="section-padding bg-grey">
         <div className="container" style={{ maxWidth: 880 }}>
+          {!bundle.faqs.length && <div className="text-center">
+            <p>Have a question? Our team can help.</p>
+            <RippleButton to="/contact">Contact Us</RippleButton>
+          </div>}
           {bundle.faqs.map((faq) => {
             const isOpen = openId === faq.id;
             return (
               <div key={faq.id} className="faq-accordion-item">
-                <button type="button" className="faq-accordion-btn" onClick={() => setOpenId(isOpen ? null : faq.id)}>
+                <button type="button" className="faq-accordion-btn" aria-expanded={isOpen}
+                  aria-controls={'answer-'+faq.id} onClick={() => setOpenId(isOpen ? null : faq.id)}>
                   <span>{faq.question}</span>
-                  <span className="fs-4">{isOpen ? '−' : '+'}</span>
+                  <span className="fs-4" aria-hidden="true">{isOpen ? '−' : '+'}</span>
                 </button>
-                {isOpen && <div className="px-4 pb-4 text-muted">{faq.answer}</div>}
+                <div hidden={!isOpen} id={'answer-'+faq.id} className="px-4 pb-4 text-muted faq-answer">{faq.answer}</div>
               </div>
             );
           })}

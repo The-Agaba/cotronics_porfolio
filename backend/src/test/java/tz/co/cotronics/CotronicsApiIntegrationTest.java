@@ -159,6 +159,55 @@ class CotronicsApiIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles="EDITOR")
+    @org.springframework.transaction.annotation.Transactional
+    void faqChangesReachPublicPageOnlyWhenPublished() throws Exception {
+        String path="/api/admin/content/faqs";
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var draft = mapper.createObjectNode().put("question","When is the demo?").put("answer","Next week.")
+            .put("category","Demo").put("status","DRAFT").put("sortOrder",5);
+        var saved = mockMvc.perform(post(path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(draft.toString()))
+            .andExpect(status().isOk()).andReturn();
+        long id = mapper.readTree(saved.getResponse().getContentAsString()).get("id").asLong();
+        String selected = "$.faqs[?(@.id == "+id+")]";
+        mockMvc.perform(get("/api/public/site-bundle")).andExpect(jsonPath(selected).isEmpty());
+        mockMvc.perform(get(path).param("q","nExt WEEK")).andExpect(jsonPath("$.totalItems").value(1))
+            .andExpect(jsonPath("$.items[0].id").value(id));
+        draft.put("id",id).put("question","Where is the demo?").put("answer","In Dodoma.\nPlease book ahead.").put("status","PUBLISHED");
+        mockMvc.perform(post(path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(draft.toString()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(id));
+        mockMvc.perform(get("/api/public/site-bundle"))
+            .andExpect(jsonPath(selected+".question").value(org.hamcrest.Matchers.contains("Where is the demo?")))
+            .andExpect(jsonPath(selected+".answer").value(org.hamcrest.Matchers.contains("In Dodoma.\nPlease book ahead.")));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path+"/"+id).with(csrf()))
+            .andExpect(status().isOk());
+        mockMvc.perform(get(path)).andExpect(jsonPath("$.items[?(@.id == "+id+")]").isEmpty());
+        mockMvc.perform(get("/api/public/site-bundle")).andExpect(jsonPath(selected).isEmpty());
+        mockMvc.perform(post(path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(draft.toString()))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles="SUPER_ADMIN")
+    void faqRequiresBothFields() throws Exception {
+        for(String invalid : java.util.List.of("{\"answer\":\"Yes\"}", "{\"question\":\"Hello?\",\"answer\":\"  \"}")) {
+            mockMvc.perform(post("/api/admin/content/faqs").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(invalid)).andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    @WithMockUser(roles="VIEWER")
+    void faqManagementRequiresPublishingRights() throws Exception {
+        String path="/api/admin/content/faqs";
+        mockMvc.perform(get(path)).andExpect(status().isForbidden());
+        mockMvc.perform(post(path).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            .content("{\"question\":\"Hello?\",\"answer\":\"Yes\"}")).andExpect(status().isForbidden());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path+"/1").with(csrf()))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
     void previewIsPrivate() throws Exception {
         mockMvc.perform(get("/api/admin/preview/drafts")).andExpect(status().isUnauthorized());
     }
