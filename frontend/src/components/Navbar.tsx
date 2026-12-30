@@ -1,5 +1,4 @@
 import { HomeLogo } from './HomeLogo';
-import { MediaImage } from './MediaImage';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useScrollPosition } from '../hooks/useAnimations';
@@ -13,10 +12,10 @@ interface Props {
 
 export const Navbar: React.FC<Props> = ({ bundle, solid = false }) => {
   const scrollY = useScrollPosition();
-  const isSticky = scrollY > 120;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
   const location = useLocation();
+  const isSticky = scrollY > (location.hash === '#inquiry' ? 0 : 120);
 
   const headerItems = bundle.navigation.filter((n) => n.location === 'HEADER' && !n.parentId && !n.cta);
   const ctaItem = bundle.navigation.find((n) => n.location === 'HEADER' && n.cta);
