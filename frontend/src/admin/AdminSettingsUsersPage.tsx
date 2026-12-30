@@ -1,3 +1,4 @@
+import { LegalEditor } from './LegalEditor';
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
@@ -12,7 +13,6 @@ export const AdminSettingsUsersPage: React.FC = () => {
   const [newUser, setNewUser] = useState({ email: '', fullName: '', password: '', role: 'EDITOR' });
   const [pendingAction, setPendingAction] = useState<{ type: 'maintenance' | 'user'; item: any } | null>(null);
   const [feedback, setFeedback] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
-  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' });
 
   const createUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,30 +54,20 @@ export const AdminSettingsUsersPage: React.FC = () => {
     }
   };
 
-  const changePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await apiFetch('/api/admin/users/change-password', { method: 'POST', body: JSON.stringify(passwordForm) });
-      setPasswordForm({ currentPassword: '', newPassword: '' });
-      setFeedback({ message: 'Your password was updated.', tone: 'success' });
-    } catch (error: any) {
-      setFeedback({ message: error.message || 'Could not update your password.', tone: 'error' });
-    }
-  };
 
   return (
     <div className="d-flex flex-column gap-4">
-      <h2>SEO, Site Settings &amp; Users</h2>
+      <h2>Site settings, legal &amp; users</h2>
       <div className="card border-0 shadow-sm p-4">
         <h3 className="h5 mb-3">SEO Metadata</h3>
         <table className="table table-sm mb-0">
-          <thead><tr><th>Page Slug</th><th>Meta Title</th><th>Robots</th></tr></thead>
+          <thead><tr><th>Page</th><th>Search title</th><th>Search visibility</th></tr></thead>
           <tbody>
             {seoList.map((s) => (
               <tr key={s.id}>
-                <td data-label="Page"><code>{s.pageSlug}</code></td>
+                <td data-label="Page"><span className="text-capitalize">{s.pageSlug.replace(/[-_]/g,' ')}</span></td>
                 <td data-label="Meta title" className="small">{s.metaTitle}</td>
-                <td data-label="Robots"><span className="badge bg-light text-dark">{s.robots}</span></td>
+                <td data-label="Robots"><span className="badge bg-light text-dark">{s.robots?.includes('noindex')?'Hidden':'Visible'}</span></td>
               </tr>
             ))}
           </tbody>
@@ -91,7 +81,7 @@ export const AdminSettingsUsersPage: React.FC = () => {
             <tbody>
               {siteSettings.map((s) => (
                 <tr key={s.id}>
-                  <td data-label="Setting" className="fw-semibold">{s.settingKey}</td>
+                  <td data-label="Setting" className="fw-semibold"><span className="text-capitalize">{s.settingKey.replace(/_/g,' ')}</span></td>
                   <td data-label="Value">{s.settingValue || 'Not set'}</td>
                   <td data-actions="" className="text-end">
                     {s.settingKey === 'maintenance_mode' && (
@@ -139,14 +129,8 @@ export const AdminSettingsUsersPage: React.FC = () => {
         </div>
       )}
 
-      <div className="card border-0 shadow-sm p-4">
-        <h3 className="h5 mb-3">Change your password</h3>
-        <form onSubmit={changePassword} className="row g-2">
-          <div className="col-md-5"><input required type="password" aria-label="Current password" placeholder="Current password" className="form-control" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} /></div>
-          <div className="col-md-5"><input required type="password" minLength={8} aria-label="New password, at least 8 characters" placeholder="New password, at least 8 characters" className="form-control" value={passwordForm.newPassword} onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} /></div>
-          <div className="col-md-2"><button type="submit" className="btn btn-dark w-100">Update</button></div>
-        </form>
-      </div>
+      <LegalEditor />
+      <a href="/admin/account">Manage your email and password</a>
 
       <AdminToast message={feedback?.message || null} tone={feedback?.tone} onClose={() => setFeedback(null)} />
       <AdminConfirmDialog

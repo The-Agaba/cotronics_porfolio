@@ -103,7 +103,11 @@ public class AdminSettingsController {
         existing.setPrimaryColor(req.getPrimaryColor());
         existing.setSecondaryColor(req.getSecondaryColor());
         existing.setAccentColor(req.getAccentColor());
-        existing.setHeroGradient(req.getHeroGradient());
+        String gradient=req.getHeroGradient();
+        if (!java.util.Objects.equals(existing.getHeroGradient(),gradient) &&
+                (gradient==null || !gradient.matches("linear-gradient[(][0-9]{1,3}deg(, #[0-9a-fA-F]{6} [0-9]{1,3}%){2,6}[)]")))
+            throw new IllegalArgumentException("Choose the banner colors and direction again.");
+        existing.setHeroGradient(gradient);
         existing.setTextHeadingColor(req.getTextHeadingColor());
         existing.setTextBodyColor(req.getTextBodyColor());
         existing.setBgLightColor(req.getBgLightColor());
@@ -127,7 +131,9 @@ public class AdminSettingsController {
         existing.setAddress(req.getAddress());
         existing.setCity(req.getCity());
         existing.setCountry(req.getCountry());
-        existing.setMapEmbedUrl(req.getMapEmbedUrl());
+        if (req.getWhatsappNumber()==null || req.getWhatsappNumber().isBlank())
+            throw new IllegalArgumentException("Enter a WhatsApp number.");
+        existing.setMapEmbedUrl(MapLocation.embed(req.getMapEmbedUrl()));
         existing.setOpeningHours(req.getOpeningHours());
         existing.setWhatsappNumber(req.getWhatsappNumber());
         existing.setBranchesJson(req.getBranchesJson());

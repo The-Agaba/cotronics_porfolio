@@ -1,3 +1,4 @@
+import { BrandFields } from './BrandFields';
 import React, { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
@@ -16,15 +17,20 @@ export const AdminCompanyBrandingPage: React.FC = () => {
 
   const saveCompany = async (e: React.FormEvent) => {
     e.preventDefault();
-    await apiFetch('/api/admin/settings/company', { method: 'PUT', body: JSON.stringify(cForm) });
+    try {
+      await apiFetch('/api/admin/settings/company', { method: 'PUT', body: JSON.stringify(cForm) });
+    } catch (error:any) { setMsg(error.message || 'Could not save. Please retry.'); return; }
     qc.invalidateQueries({ queryKey: ['site-bundle'] });
     setMsg('Company profile saved!');
   };
 
   const saveBranding = async (e: React.FormEvent) => {
     e.preventDefault();
-    await apiFetch('/api/admin/settings/branding', { method: 'PUT', body: JSON.stringify(bForm) });
+    try {
+      await apiFetch('/api/admin/settings/branding', { method: 'PUT', body: JSON.stringify(bForm) });
+    } catch (error:any) { setMsg(error.message || 'Could not save. Please retry.'); return; }
     qc.invalidateQueries({ queryKey: ['site-bundle'] });
+    qc.invalidateQueries({queryKey:['admin-branding']});
     setMsg('Branding settings saved!');
   };
 
@@ -55,10 +61,7 @@ export const AdminCompanyBrandingPage: React.FC = () => {
           <div className="col-md-4"><label className="form-label" htmlFor="company-input-9">Primary Color</label><input id="company-input-9" type="color" className="form-control form-control-color w-100" value={bForm.primaryColor || '#AB1F23'} onChange={(e) => setBForm({ ...bForm, primaryColor: e.target.value })} /></div>
           <div className="col-md-4"><label className="form-label" htmlFor="company-input-10">Secondary Color (Navy)</label><input id="company-input-10" type="color" className="form-control form-control-color w-100" value={bForm.secondaryColor || '#041F3E'} onChange={(e) => setBForm({ ...bForm, secondaryColor: e.target.value })} /></div>
           <div className="col-md-4"><label className="form-label" htmlFor="company-input-11">Accent Color (Orange)</label><input id="company-input-11" type="color" className="form-control form-control-color w-100" value={bForm.accentColor || '#F7921C'} onChange={(e) => setBForm({ ...bForm, accentColor: e.target.value })} /></div>
-          <div className="col-md-4"><label className="form-label" htmlFor="company-input-12">Light Logo Media ID</label><input id="company-input-12" type="number" className="form-control" value={bForm.logoLightId || ''} onChange={(e) => setBForm({ ...bForm, logoLightId: Number(e.target.value) })} /></div>
-          <div className="col-md-4"><label className="form-label" htmlFor="company-input-13">Dark Logo Media ID</label><input id="company-input-13" type="number" className="form-control" value={bForm.logoDarkId || ''} onChange={(e) => setBForm({ ...bForm, logoDarkId: Number(e.target.value) })} /></div>
-          <div className="col-md-4"><label className="form-label" htmlFor="company-input-14">Favicon Media ID</label><input id="company-input-14" type="number" className="form-control" value={bForm.faviconId || ''} onChange={(e) => setBForm({ ...bForm, faviconId: Number(e.target.value) })} /></div>
-          <div className="col-12"><label className="form-label" htmlFor="company-input-15">Hero Gradient CSS</label><input id="company-input-15" className="form-control" value={bForm.heroGradient || ''} onChange={(e) => setBForm({ ...bForm, heroGradient: e.target.value })} /></div>
+          <BrandFields form={bForm} update={setBForm} />
           <div className="col-12"><button type="submit" className="btn text-white" style={{ background: '#041F3E' }}>Save Branding</button></div>
         </div>
       </form>

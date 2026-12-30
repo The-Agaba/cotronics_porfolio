@@ -36,6 +36,7 @@ export const AdminContactSocialPage: React.FC = () => {
     try {
       await apiFetch('/api/admin/settings/contact', { method: 'PUT', body: JSON.stringify(form) });
       qc.invalidateQueries({ queryKey: ['site-bundle'] });
+      qc.invalidateQueries({ queryKey: ['admin-contact'] });
       setFeedback({ message: 'Contact information updated.', tone: 'success' });
     } catch (error: any) {
       setFeedback({ message: error.message || 'Could not update contact information.', tone: 'error' });
@@ -82,11 +83,11 @@ export const AdminContactSocialPage: React.FC = () => {
         <div className="row g-3">
           <div className="col-md-4"><label className="form-label" htmlFor="contact-input-0">Phone</label><input id="contact-input-0" type="tel" className="form-control" value={form.phone || ''} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
           <div className="col-md-4"><label className="form-label" htmlFor="contact-input-1">Email</label><input id="contact-input-1" type="email" className="form-control" value={form.email || ''} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-          <div className="col-md-4"><label className="form-label" htmlFor="contact-input-2">WhatsApp</label><input id="contact-input-2" type="tel" className="form-control" value={form.whatsappNumber || ''} onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })} /></div>
+          <div className="col-md-4"><label className="form-label" htmlFor="contact-input-2">WhatsApp</label><input id="contact-input-2" required type="tel" className="form-control" value={form.whatsappNumber || ''} onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })} /></div>
           <div className="col-md-6"><label className="form-label" htmlFor="contact-input-3">Address</label><input id="contact-input-3" className="form-control" value={form.address || ''} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
           <div className="col-md-3"><label className="form-label" htmlFor="contact-input-4">City</label><input id="contact-input-4" className="form-control" value={form.city || ''} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
-          <div className="col-md-3"><label className="form-label" htmlFor="contact-input-5">Opening Hours</label><input id="contact-input-5" className="form-control" value={form.openingHours || ''} onChange={(e) => setForm({ ...form, openingHours: e.target.value })} /></div>
-          <div className="col-12"><label className="form-label" htmlFor="contact-input-6">Map Embed URL</label><input id="contact-input-6" className="form-control" value={form.mapEmbedUrl || ''} onChange={(e) => setForm({ ...form, mapEmbedUrl: e.target.value })} /></div>
+          <Hours value={form.openingHours || ''} change={openingHours=>setForm({...form,openingHours})} />
+          <div className="col-12"><label className="form-label" htmlFor="contact-input-6">Location URL</label><input id="contact-input-6" type="url" aria-describedby="map-help" className="form-control" value={form.mapEmbedUrl || ''} onChange={(e) => setForm({ ...form, mapEmbedUrl: e.target.value })} /><small id="map-help" className="text-muted">Copy the location link from Google Maps and paste it here.</small></div>
           <div className="col-12"><button type="submit" className="btn text-white" style={{ background: '#AB1F23' }}>Save Contact Info</button></div>
         </div>
       </form>
@@ -118,3 +119,20 @@ export const AdminContactSocialPage: React.FC = () => {
     </div>
   );
 };
+
+function Hours({value,change}:{value:string;change:(s:string)=>void}) {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const parts = value.match(/^(\w+) - (\w+): (\d\d:\d\d) - (\d\d:\d\d)/)?.slice(1) || ['Mon','Fri','08:00','17:00'];
+  function set(i:number,s:string) {
+    parts[i]=s;
+    change(parts[0]+' - '+parts[1]+': '+parts[2]+' - '+parts[3]+' EAT');
+  }
+  return <fieldset className="col-12"><legend className="fs-6">Business hours · East Africa time</legend>
+    {value && <small>Saved or selected hours · {value}</small>}
+    <div className="row g-2">{['First day','Last day','Opens','Closes'].map((label,i)=>
+      <label key={label} className="col-6 col-md-3">{label}
+        {i<2 ? <select className="form-select" value={parts[i]} onChange={e=>set(i,e.target.value)}>{days.map(day=><option key={day}>{day}</option>)}</select>
+          : <input className="form-control" type="time" required value={parts[i]} onChange={e=>{if(e.target.value)set(i,e.target.value);}}/>}
+      </label>)}</div>
+  </fieldset>;
+}

@@ -38,7 +38,7 @@ export const AdminNavigationSectionsPage: React.FC = () => {
               defaultValue={h.heading}
               onBlur={(e) => updateHeroHeading(h, e.target.value)}
             />
-            <small className="text-muted">Edit and blur to save immediately.</small>
+            <small className="text-muted">Changes save when you leave the field.</small>
           </div>
         ))}
       </div>
@@ -46,12 +46,12 @@ export const AdminNavigationSectionsPage: React.FC = () => {
       <div className="card border-0 shadow-sm p-4">
         <h3 className="h5 mb-3">Home Page Sections (Show / Hide)</h3>
         <table className="table table-sm mb-0">
-          <thead><tr><th>Order</th><th>Key</th><th>Title</th><th>Visible</th><th>Action</th></tr></thead>
+          <thead><tr><th>Order</th><th>Section</th><th>Title</th><th>Visible</th><th>Action</th></tr></thead>
           <tbody>
             {sections.map((s) => (
               <tr key={s.id}>
                 <td data-label="Order">{s.sortOrder}</td>
-                <td data-label="Section"><code>{s.sectionKey}</code></td>
+                <td data-label="Section"><span className="text-capitalize">{s.sectionKey.replace(/_/g,' ')}</span></td>
                 <td data-label="Title">{s.title}</td>
                 <td data-label="Visibility"><span className={`badge ${s.visible ? 'bg-success' : 'bg-secondary'}`}>{s.visible ? 'Visible' : 'Hidden'}</span></td>
                 <td data-actions="">
