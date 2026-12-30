@@ -1,6 +1,0 @@
-User-agent: *
-Disallow: /admin
-Disallow: /api/admin/
-Disallow: /api/auth/
-
-Sitemap: https://www.co-tronicstechnology.co.tz/sitemap.xml

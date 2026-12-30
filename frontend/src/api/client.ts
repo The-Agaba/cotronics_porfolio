@@ -55,7 +55,7 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
 }
 
 export const publicApi = {
-  getSiteBundle: () => apiFetch<SiteBundle>('/api/public/site-bundle'),
+  getSiteBundle: () => apiFetch<SiteBundle>('/api/public/site-bundle', {signal: AbortSignal.timeout?.(75000)}),
   getService: (slug: string) => apiFetch<any>(`/api/public/services/${encodeURIComponent(slug)}`),
   getPortfolioItem: (slug: string) => apiFetch<PortfolioItem>(`/api/public/portfolio/${encodeURIComponent(slug)}`),
   getPosts: (q = '', page = 0) => apiFetch<any>(`/api/public/posts?q=${encodeURIComponent(q)}&page=${page}`),

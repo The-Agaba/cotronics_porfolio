@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      '/robots.txt': { target: 'http://localhost:8080', rewrite: () => '/api/public/robots.txt' },
       '/sitemap.xml': { target: 'http://localhost:8080', rewrite: () => '/api/public/sitemap.xml' },
       '/api': {
         target: 'http://localhost:8080',
