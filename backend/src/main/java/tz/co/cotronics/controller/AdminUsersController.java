@@ -22,8 +22,10 @@ public class AdminUsersController {
     private final AdminUserRepository userRepo;
     private final PasswordEncoder passwordEncoder;
     private final AuditService auditService;
+    private final tz.co.cotronics.config.RateLimitService limits;
 
-    public AdminUsersController(AdminUserRepository userRepo, PasswordEncoder passwordEncoder, AuditService auditService) {
+    public AdminUsersController(AdminUserRepository userRepo, PasswordEncoder passwordEncoder, AuditService auditService, tz.co.cotronics.config.RateLimitService limits) {
+        this.limits=limits;
         this.userRepo = userRepo;
         this.passwordEncoder = passwordEncoder;
         this.auditService = auditService;
@@ -80,6 +82,8 @@ public class AdminUsersController {
 
     @PostMapping("/change-password")
     public Map<String, String> changeOwnPassword(@RequestBody Map<String, String> body, Authentication auth) {
+        if (!limits.allow("change-password:"+auth.getName(), 6, 900))
+            throw new IllegalArgumentException("Too many attempts. Try again in 15 minutes.");
         String currentPw = body.get("currentPassword");
         String newPw = body.get("newPassword");
         if (currentPw == null || currentPw.isBlank()) {
@@ -92,6 +96,8 @@ public class AdminUsersController {
         if (!passwordEncoder.matches(currentPw, u.getPasswordHash())) {
             throw new IllegalArgumentException("Current password is incorrect");
         }
+        u.setPasswordResetTokenHash(null);
+        u.setPasswordResetExpiresAt(null);
         u.setPasswordHash(passwordEncoder.encode(newPw));
         userRepo.save(u);
         auditService.log("CHANGE_PASSWORD", "AdminUser", String.valueOf(u.getId()), "{}");

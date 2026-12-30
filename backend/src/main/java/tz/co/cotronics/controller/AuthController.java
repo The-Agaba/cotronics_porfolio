@@ -93,6 +93,7 @@ public class AuthController {
             session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
 
             AdminUser user = adminUserRepository.findByEmailIgnoreCase(auth.getName()).orElseThrow();
+            session.setAttribute("accountStamp", tz.co.cotronics.security.SessionGuard.stamp(user));
             user.setLastLoginAt(Instant.now());
             adminUserRepository.save(user);
 

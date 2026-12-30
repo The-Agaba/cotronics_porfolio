@@ -24,6 +24,21 @@ public class PasswordResetNotifier {
         this.from = from;
     }
 
+    public void sendChangeCode(String recipient, String code, boolean newAddress) {
+        if (!enabled) throw new IllegalArgumentException("Email delivery is disabled. Contact the site administrator.");
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(recipient);
+        message.setSubject("Verify your Cotronics email change");
+        message.setText((newAddress ? "Confirm this new address" : "Authorize an email change")
+            + " with code " + code + ". It expires in 10 minutes. Never share this code. If you did not request it, contact your administrator.");
+        try {
+            mailSender.send(message);
+        } catch (org.springframework.mail.MailException e) {
+            throw new IllegalArgumentException("Could not send verification mail. Try again later.");
+        }
+    }
+
     public void send(String recipient, String code) {
         if (!enabled) {
             log.warn("Password reset email is disabled. Configure ADMIN_MAIL_ENABLED and SMTP settings before using recovery in production.");
