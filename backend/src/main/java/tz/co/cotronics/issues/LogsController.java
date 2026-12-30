@@ -10,6 +10,22 @@ public class LogsController {
     private final JdbcTemplate db;
     public LogsController(JdbcTemplate db) { this.db=db; }
 
+    @org.springframework.scheduling.annotation.Scheduled(cron="0 17 * * * *", zone="UTC")
+    @org.springframework.transaction.annotation.Transactional
+    public void expireLogs() {
+        db.update("delete from audit_logs where created_at < now() - interval '30 days'");
+        db.update("delete from site_issues where last_seen < now() - interval '30 days'");
+    }
+
+    @DeleteMapping("/api/admin/logs")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @org.springframework.transaction.annotation.Transactional
+    public Map<String,Integer> deleteAll() {
+        int deleted = db.update("delete from audit_logs");
+        deleted += db.update("delete from site_issues");
+        return Map.of("deleted",deleted);
+    }
+
     @GetMapping("/api/admin/logs")
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     public Map<String,Object> logs(@RequestParam(defaultValue="0") int page,
@@ -24,10 +40,10 @@ public class LogsController {
                          WHEN action ~* 'DEBUG' THEN 'Debug'
                          WHEN action ~* 'CREATE|SAVE|UPDATE|LOGIN|CHANGE|APPROVE|PUBLISH|UPLOAD' THEN 'Success'
                          ELSE 'Info' END AS level
-                FROM audit_logs
+                FROM audit_logs WHERE created_at >= now() - interval '30 days'
                 UNION ALL
                 SELECT last_seen, 'System', area, problem || ' × ' || occurrences, 'System', 0, 'Error'
-                FROM site_issues WHERE hour >= now() - interval '30 days'
+                FROM site_issues WHERE last_seen >= now() - interval '30 days'
             )
             SELECT time,actor,area,action,level FROM entries
             WHERE (?='' OR level=?) AND (?='' OR source=?)

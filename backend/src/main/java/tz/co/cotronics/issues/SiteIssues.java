@@ -28,7 +28,6 @@ public class SiteIssues {
     }
 
     public List<Map<String,Object>> recent() {
-        db.update("delete from site_issues where hour < now()-interval '30 days'");
-        return db.queryForList("select area, problem, occurrences, last_seen from site_issues order by last_seen desc limit 50");
+        return db.queryForList("select area, problem, occurrences, last_seen from site_issues where last_seen >= now() - interval '30 days' order by last_seen desc limit 50");
     }
 }

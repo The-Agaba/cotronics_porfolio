@@ -428,4 +428,28 @@ class CotronicsApiIntegrationTest {
     void logsArePrivate() throws Exception {
         mockMvc.perform(get("/api/admin/logs")).andExpect(status().isForbidden());
     }
+    @Autowired private tz.co.cotronics.issues.LogsController logs;
+
+    @org.junit.jupiter.api.Test
+    @org.springframework.transaction.annotation.Transactional
+    @WithMockUser(roles="SUPER_ADMIN")
+    void retentionAndClearAllCoverBothSources() throws Exception {
+        for (int days : new int[]{29,31}) {
+            db.update("insert into audit_logs(actor_email,action,entity_type,created_at) values('retention@test.invalid','SAVE','Test',now()-? * interval '1 day')",days);
+            db.update("insert into site_issues(area,problem,last_seen) values('Retention',?,now()-? * interval '1 day')","Age"+days,days);
+        }
+        logs.expireLogs();
+        org.junit.jupiter.api.Assertions.assertEquals(1,db.queryForObject("select count(*) from audit_logs where actor_email='retention@test.invalid'",Integer.class));
+        org.junit.jupiter.api.Assertions.assertEquals("Age29",db.queryForObject("select problem from site_issues where area='Retention'",String.class));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/admin/logs").with(csrf()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.deleted").isNumber());
+        org.junit.jupiter.api.Assertions.assertEquals(0,db.queryForObject("select (select count(*) from audit_logs)+(select count(*) from site_issues)",Integer.class));
+    }
+
+    @org.junit.jupiter.api.Test
+    @WithMockUser(roles="EDITOR")
+    void editorsCannotClearLogs() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/admin/logs").with(csrf()))
+            .andExpect(status().isForbidden());
+    }
 }
