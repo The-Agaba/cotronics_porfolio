@@ -180,6 +180,7 @@ export interface BlogCategory {
 }
 
 export interface BlogPost {
+  status?: 'DRAFT' | 'PUBLISHED';
   id: number;
   title: string;
   slug: string;

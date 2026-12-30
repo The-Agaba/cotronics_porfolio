@@ -14,6 +14,8 @@ import { PortfolioDetailPage, PortfolioPage } from './pages/PortfolioPages';
 import { BlogDetailPage, BlogPage } from './pages/BlogPages';
 import { ComingSoonPage, ContactPage, FaqPage, LegalPage, NotFoundPage, PricingPage, TeamPage } from './pages/SecondaryPages';
 const AdminRoutes = React.lazy(() => import('./admin/AdminRoutes'));
+const StaffPreview = React.lazy(() => import('./admin/StaffPreview'));
+const preview = /^\/admin\/preview(?:\/|$)/.test(window.location.pathname);
 
 const queryClient = new QueryClient();
 
@@ -54,9 +56,16 @@ const PublicRoutes: React.FC = () => {
   if (isLoading) return <Preloader pending />;
   if (isError || !bundle) return <RetryPage />;
 
+  if (preview) return <React.Suspense fallback={<Preloader pending/>}>
+    <StaffPreview bundle={bundle}>{site=><SitePages bundle={site}/>}</StaffPreview>
+  </React.Suspense>;
+  return <SitePages bundle={bundle}/>;
+};
+
+function SitePages({bundle}:{bundle:import('./types/site').SiteBundle}) {
   return (
     <>
-      <PublicMetadata bundle={bundle} />
+      {!preview && <PublicMetadata bundle={bundle} />}
       <LaunchReminder />
       <Preloader logoUrl={bundle.branding.logoLightUrl} />
       <Routes>
@@ -93,7 +102,7 @@ export const App: React.FC = () => (
   <QueryClientProvider client={queryClient}>
     <Recovery>
     <ProblemNotice />
-    <BrowserRouter>
+    <BrowserRouter basename={preview?'/admin/preview':'/'}>
       <ScrollToRouteTarget />
       <Routes>
         <Route path="/unsubscribe" element={<UnsubscribePage />} />

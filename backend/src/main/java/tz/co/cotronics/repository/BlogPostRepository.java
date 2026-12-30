@@ -10,6 +10,7 @@ import java.util.Optional;
 
 public interface BlogPostRepository extends JpaRepository<BlogPost, Long> {
     boolean existsBySlug(String slug);
+    List<BlogPost> findByDeletedAtIsNullAndStatusOrderByCreatedAtDesc(String status);
     List<BlogPost> findByDeletedAtIsNullAndStatusOrderByPublishedAtDesc(String status);
     Page<BlogPost> findByDeletedAtIsNullAndStatusAndTitleContainingIgnoreCaseOrderByPublishedAtDesc(String status, String q, Pageable pageable);
     Page<BlogPost> findByDeletedAtIsNullAndStatusOrderByPublishedAtDesc(String status, Pageable pageable);

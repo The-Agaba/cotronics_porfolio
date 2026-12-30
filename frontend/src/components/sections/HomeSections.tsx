@@ -11,6 +11,7 @@ import { ContactFormBox } from '../ContactFormBox';
 import { RippleButton } from '../RippleButton';
 import { ParticlesBackground } from '../ParticlesBackground';
 import { BlogImage, blogPostHref } from '../BlogImage';
+import { ArticleControls } from '../ArticleControls';
 import { PortfolioPreview, websiteLink } from '../PortfolioPreview';
 
 function parseJson<T>(raw: string | undefined, fallback: T): T {
@@ -359,6 +360,7 @@ export const BlogSection: React.FC<{ bundle: SiteBundle; section?: PageSection }
                   href={blogPostHref(post.slug)}
                 />
                 <div className="blog-content">
+                  <ArticleControls post={post}/>
                   <div className="small text-muted mb-2 d-flex gap-3">
                     <span><i className="bi bi-person me-1" />{post.authorName}</span>
                     {post.publishedAt && (

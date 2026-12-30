@@ -9,6 +9,7 @@ import { PageBanner } from '../components/PageBanner';
 import { RippleButton } from '../components/RippleButton';
 import { ParticlesBackground } from '../components/ParticlesBackground';
 import { BlogImage, blogPostHref } from '../components/BlogImage';
+import { ArticleControls } from '../components/ArticleControls';
 
 export const BlogPage: React.FC<{ bundle: SiteBundle; withSidebar?: boolean }> = ({ bundle, withSidebar = false }) => {
   const [search, setSearch] = useState('');
@@ -35,6 +36,7 @@ export const BlogPage: React.FC<{ bundle: SiteBundle; withSidebar?: boolean }> =
                         href={blogPostHref(post.slug)}
                       />
                       <div className="blog-content">
+                        <ArticleControls post={post}/>
                         <div className="small text-muted mb-2">{post.authorName}</div>
                         <h3 className="h5"><Link to={blogPostHref(post.slug)}>{post.title}</Link></h3>
                         <p>{post.excerpt}</p>
@@ -77,11 +79,13 @@ export const BlogPage: React.FC<{ bundle: SiteBundle; withSidebar?: boolean }> =
 
 export const BlogDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
   const { slug } = useParams<{ slug: string }>();
-  const { data: post, isLoading, refetch, isError } = useQuery({
+  const draft = bundle.blogPosts.find(p=>p.status==='DRAFT' && p.slug===slug);
+  const { data: article, isLoading, refetch, isError } = useQuery({
     queryKey: ['post', slug],
     queryFn: () => publicApi.getPost(slug || ''),
-    enabled: !!slug,
+    enabled: !!slug && !draft,
   });
+  const post = draft || article;
 
   const [commentForm, setCommentForm] = useState({ authorName: '', authorEmail: '', website: '', commentText: '', hpField: '' });
   const [commentStatus, setCommentStatus] = useState<string | null>(null);
@@ -169,12 +173,14 @@ export const BlogDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => 
                     href={blogPostHref(post.slug)}
                   />
                   <div className="blog-detail-content">
+                    <ArticleControls post={post}/>
                     <div className="blog-post-meta">By {post.authorName}{post.publishedAt ? ` • ${new Date(post.publishedAt).toLocaleDateString()}` : ''}</div>
                     <h2 className="mb-3">{post.title}</h2>
                     <div className="blog-article-content" dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
                   </div>
                 </article>
 
+                {!draft && <>
                 <section className="blog-comments" aria-labelledby="blog-comments-title">
                   <div className="blog-comments-heading">
                     <div>
@@ -253,6 +259,7 @@ export const BlogDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => 
                     </div>
                   </form>
                 </section>
+                </>}
               </div>
             </div>
           )}

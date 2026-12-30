@@ -159,8 +159,39 @@ class CotronicsApiIntegrationTest {
     }
 
     @Test
+    void previewIsPrivate() throws Exception {
+        mockMvc.perform(get("/api/admin/preview/drafts")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    @WithMockUser(roles="EDITOR")
+    void draftsStayPrivateAndBothStatusesCanBeRemoved() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var saved = mockMvc.perform(post("/api/admin/content/blog").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"status":"DRAFT","title":"Draft for preview only","contentHtml":"Private draft"}
+                """)).andExpect(status().isOk()).andReturn();
+        long draft = mapper.readTree(saved.getResponse().getContentAsString()).get("id").asLong();
+        String preview = "/api/admin/preview/drafts";
+        mockMvc.perform(get(preview)).andExpect(status().isOk()).andExpect(jsonPath("$[0].status").value("DRAFT"))
+            .andExpect(jsonPath("$[0].id").value(draft))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Cache-Control",org.hamcrest.Matchers.containsString("no-store")));
+        mockMvc.perform(get("/api/public/site-bundle")).andExpect(jsonPath("$.blogPosts[?(@.id == "+draft+")]").isEmpty());
+        mockMvc.perform(get("/api/public/posts/draft-for-preview-only")).andExpect(status().isNotFound());
+        long published = db.queryForObject("select min(id) from blog_posts where status='PUBLISHED'",Long.class);
+        for(long id : new long[]{draft,published}) {
+            mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/admin/content/blog/"+id)
+                .with(csrf())).andExpect(status().isOk());
+        }
+        mockMvc.perform(get(preview)).andExpect(jsonPath("$[?(@.id == "+draft+")]").isEmpty());
+        mockMvc.perform(get("/api/public/site-bundle")).andExpect(jsonPath("$.blogPosts[?(@.id == "+published+")]").isEmpty());
+    }
+
+    @Test
     @WithMockUser(roles = "VIEWER")
     void viewerCannotScheduleLaunch() throws Exception {
+        mockMvc.perform(get("/api/admin/preview/drafts")).andExpect(status().isForbidden());
         mockMvc.perform(post("/api/admin/newsletters").with(csrf()).contentType(MediaType.APPLICATION_JSON)
             .content("{}")).andExpect(status().isForbidden());
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/admin/launch")

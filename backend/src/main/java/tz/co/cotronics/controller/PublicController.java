@@ -487,7 +487,7 @@ public class PublicController {
         return m;
     }
 
-    private Map<String, Object> mapBlogPost(BlogPost b, Map<Long, String> mediaUrls) {
+    static Map<String, Object> mapBlogPost(BlogPost b, Map<Long, String> mediaUrls) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", b.getId());
         m.put("title", b.getTitle());

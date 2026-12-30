@@ -109,7 +109,7 @@ export const AdminLayout: React.FC = () => {
           <div className="fw-bold">{user.fullName}</div>
           <div className="text-white-50 mb-2">{user.role}</div>
           <div className="d-flex gap-2">
-            <a href="/" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-light flex-grow-1">
+            <a href={user.role==='VIEWER'?'/':'/admin/preview/'} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-light flex-grow-1">
               View Site
             </a>
             <button type="button" onClick={handleLogout} className="btn btn-sm btn-danger">
