@@ -159,6 +159,45 @@ class CotronicsApiIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles="SUPER_ADMIN")
+    @org.springframework.transaction.annotation.Transactional
+    void pricingNoteCanBeEditedAndHiddenWithoutChangingPackages() throws Exception {
+        String path="/api/admin/settings/pricing-note";
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String bundle="/api/public/site-bundle";
+        var original=mockMvc.perform(get(bundle)).andExpect(jsonPath("$.pricingNote.message")
+            .value("All listed prices are negotiable.")).andReturn();
+        var note=mapper.createObjectNode().put("heading","Project estimates")
+            .put("message","Ask about volume discounts.").put("visible",true);
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(note.toString())).andExpect(status().isOk());
+        var changed=mockMvc.perform(get(bundle)).andExpect(jsonPath("$.pricingNote.heading").value("Project estimates"))
+            .andExpect(jsonPath("$.pricingNote.message").value("Ask about volume discounts.")).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(mapper.readTree(original.getResponse().getContentAsString()).get("pricing"),
+            mapper.readTree(changed.getResponse().getContentAsString()).get("pricing"));
+        note.put("visible",false);
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(note.toString())).andExpect(status().isOk());
+        mockMvc.perform(get(bundle)).andExpect(jsonPath("$.pricingNote").doesNotExist());
+        mockMvc.perform(get(path)).andExpect(jsonPath("$.message").value("Ask about volume discounts."))
+            .andExpect(jsonPath("$.visible").value(false));
+        mockMvc.perform(get("/api/admin/settings/sections")).andExpect(status().isOk())
+            .andExpect(jsonPath("$[?(@.sectionKey == 'package_note')]").isEmpty());
+        note.put("message","   ");
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content(note.toString())).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles="VIEWER")
+    void viewersCannotReadOrChangePrivatePricingNote() throws Exception {
+        String path="/api/admin/settings/pricing-note";
+        mockMvc.perform(get(path)).andExpect(status().isForbidden());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(path).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
+    }
+
+    @Test
     @WithMockUser(roles="EDITOR")
     @org.springframework.transaction.annotation.Transactional
     void faqChangesReachPublicPageOnlyWhenPublished() throws Exception {

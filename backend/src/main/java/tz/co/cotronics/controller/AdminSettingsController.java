@@ -3,6 +3,7 @@ package tz.co.cotronics.controller;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tz.co.cotronics.entity.*;
+import tz.co.cotronics.dto.PricingNote;
 import tz.co.cotronics.repository.*;
 import tz.co.cotronics.security.AuditService;
 import tz.co.cotronics.security.HtmlSanitizerService;
@@ -189,13 +190,45 @@ public class AdminSettingsController {
         auditService.log("DELETE", "NavigationItem", String.valueOf(id), "{}");
     }
 
+    private PageSection pricingNoteSection() {
+        return sectionRepo.findByPageSlugAndSectionKey("pricing", "package_note")
+            .orElseThrow(() -> new ResourceNotFoundException("Pricing note unavailable."));
+    }
+
+    @GetMapping("/pricing-note")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public PricingNote pricingNote() {
+        return PricingNote.from(pricingNoteSection());
+    }
+
+    @PutMapping("/pricing-note")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    @org.springframework.transaction.annotation.Transactional
+    public PricingNote updatePricingNote(@jakarta.validation.Valid @RequestBody PricingNote note) {
+        PageSection section = pricingNoteSection();
+        section.setTitle(note.heading().strip());
+        section.setDescription(note.message().strip());
+        section.setVisible(note.visible());
+        auditService.log("UPDATE", "PricingNote", section.getSectionKey(), "{}");
+        return PricingNote.from(section);
+    }
+
+    // The pricing note has its own access rules and validation.
+    private boolean editableInSections(PageSection section) {
+        return !("pricing".equals(section.getPageSlug()) && "package_note".equals(section.getSectionKey()));
+    }
+
     @GetMapping("/sections")
-    public List<PageSection> listSections() { return sectionRepo.findAllByOrderByPageSlugAscSortOrderAsc(); }
+    public List<PageSection> listSections() {
+        return sectionRepo.findAllByOrderByPageSlugAscSortOrderAsc().stream()
+            .filter(this::editableInSections).toList();
+    }
 
     @PutMapping("/sections/{id}")
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     public PageSection updateSection(@PathVariable Long id, @RequestBody PageSection req) {
-        PageSection existing = sectionRepo.findById(id).orElseThrow(() -> new ResourceNotFoundException("Section not found"));
+        PageSection existing = sectionRepo.findById(id).filter(this::editableInSections)
+            .orElseThrow(() -> new ResourceNotFoundException("Section not found"));
         existing.setEyebrow(req.getEyebrow());
         existing.setTitle(req.getTitle());
         existing.setSubtitle(req.getSubtitle());

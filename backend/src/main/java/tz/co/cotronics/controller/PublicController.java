@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tz.co.cotronics.config.RateLimitService;
 import tz.co.cotronics.entity.*;
+import tz.co.cotronics.dto.PricingNote;
 import tz.co.cotronics.repository.*;
 import tz.co.cotronics.storage.StorageService;
 
@@ -171,6 +172,8 @@ public class PublicController {
         result.put("portfolio", portfolioRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED").stream()
             .map(p -> mapPortfolio(p, mediaUrls)).toList());
         result.put("pricing", pricingRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED"));
+        result.put("pricingNote", sectionRepo.findByPageSlugAndSectionKey("pricing", "package_note")
+            .filter(PageSection::isVisible).map(PricingNote::from).orElse(null));
         result.put("team", teamRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED").stream()
             .map(t -> {
                 Map<String, Object> m = new LinkedHashMap<>();
