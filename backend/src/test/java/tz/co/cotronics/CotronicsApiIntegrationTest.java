@@ -452,4 +452,42 @@ class CotronicsApiIntegrationTest {
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/admin/logs").with(csrf()))
             .andExpect(status().isForbidden());
     }
+
+    @Test
+    @WithMockUser(roles="SUPER_ADMIN")
+    @org.springframework.transaction.annotation.Transactional
+    void whatsappNumbersAcrossEditors() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String url = "https://wa.me/255712345678";
+        String settings = "/api/admin/settings/";
+        var contact = mapper.readTree(mockMvc.perform(get(settings+"contact")).andReturn().getResponse().getContentAsString());
+        for (String phone : java.util.List.of("0712 345 678", "+255712345678", url)) {
+            boolean invalid = phone.equals(url);
+            var social = mockMvc.perform(post(settings+"social").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(java.util.Map.of("platform","whatsapp","url",phone))));
+            var team = mockMvc.perform(post("/api/admin/content/team").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(java.util.Map.of("name","Test","role","Engineer","socialJson",
+                    mapper.writeValueAsString(java.util.Map.of("whatsapp",phone))))));
+            ((com.fasterxml.jackson.databind.node.ObjectNode)contact).put("whatsappNumber",phone).put("mapEmbedUrl","");
+            var info = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(settings+"contact")
+                .with(csrf()).contentType(MediaType.APPLICATION_JSON).content(contact.toString()));
+            if (invalid) {
+                for (var result : java.util.List.of(social,team,info)) result.andExpect(status().isBadRequest());
+            } else {
+                social.andExpect(status().isOk()).andExpect(jsonPath("$.url").value(url));
+                team.andExpect(status().isOk()).andExpect(jsonPath("$.socialJson").value(org.hamcrest.Matchers.containsString(url)));
+                info.andExpect(status().isOk()).andExpect(jsonPath("$.whatsappUrl").value(url));
+            }
+        }
+    }
+
+    @Test
+    void portfolioWebsites() throws Exception {
+        mockMvc.perform(get("/api/public/portfolio/occassia-event-platform"))
+            .andExpect(jsonPath("$.liveUrl").value("https://occassia.vercel.app/"))
+            .andExpect(jsonPath("$.previewImageUrl").value("/occassia-preview.jpg"));
+        mockMvc.perform(get("/api/public/portfolio/cpay-payment-platform"))
+            .andExpect(jsonPath("$.liveUrl").value("https://tappay-self.vercel.app/login"))
+            .andExpect(jsonPath("$.previewImageUrl").value("/cpay-preview.jpg"));
+    }
 }
