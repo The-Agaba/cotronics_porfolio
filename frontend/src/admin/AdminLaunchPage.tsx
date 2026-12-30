@@ -43,12 +43,12 @@ export function AdminLaunchPage() {
       <label className="fw-bold">Short description<textarea className="form-control mt-1" rows={3} maxLength={400} value={item.description} placeholder="Leave blank to use the company tagline" onChange={e=>setDraft({...item,description:e.target.value})}/></label>
       <label className="fw-bold">Launch time ({Intl.DateTimeFormat().resolvedOptions().timeZone})
         <input type="datetime-local" required className="form-control mt-1"
-          value={localDate(item.arrivesAt)}
-          onChange={e=>{const date=new Date(e.target.value);if(Number.isFinite(date.getTime()))setDraft({...item, arrivesAt:date.toISOString()});}}/>
+          value={item.arrivesAt ? localDate(item.arrivesAt) : ''}
+          onChange={e=>{const date=new Date(e.target.value);setDraft({...item, arrivesAt:Number.isFinite(date.getTime())?date.toISOString():''});}}/>
       </label>
       <div className="d-flex flex-wrap gap-2">
         {[1,7,30].map(days=><button key={days} type="button" className="btn btn-outline-secondary btn-sm" onClick={()=>{
-          const next = new Date(Math.max(Date.now(),Date.parse(item.arrivesAt)));
+          const next = new Date(Math.max(Date.now(),Date.parse(item.arrivesAt)||0));
           next.setDate(next.getDate()+days);
           next.setSeconds(0,0);
           setDraft({...item,arrivesAt:next.toISOString()});
@@ -59,7 +59,7 @@ export function AdminLaunchPage() {
         <div>{item.heading}</div>
         <small>{item.mailEnabled ? 'Active newsletter subscribers receive an email at launch.' : 'Subscriptions are open. Connect outgoing mail to enable delivery.'}</small>
       </div>
-      <button className="btn btn-primary" disabled={!draft || busy || !item.heading.trim()}>{busy?'Saving…':'Save launch'}</button>
+      <button className="btn btn-primary" disabled={!draft || busy || !item.arrivesAt || !item.heading.trim()}>{busy?'Saving…':'Save launch'}</button>
     </form>
     <AdminConfirmDialog open={confirm} title={arrived && !expired ? 'Update the announcement?' : 'Update the launch?'}
       message={item.heading + (expired ? ' will no longer appear on the launch page.' : arrived ? ' will show as available. The launch email is queued once per release.' : ' will launch on ' + new Date(item.arrivesAt).toLocaleString() + '.')}

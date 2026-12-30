@@ -125,7 +125,7 @@ export function AdminNewsletterPage() {
     </section>
     {confirm === 'send' && <div className="admin-confirm-backdrop">
       <section role="dialog" aria-modal="true" aria-label="Review newsletter" className="admin-confirm-dialog" style={{maxHeight:'86dvh',overflow:'auto',overflowWrap:'anywhere'}}>
-        <small>{data?.enabled?'Send':'Queue'} for {data?.active} active subscribers</small>
+        <small>{data?.enabled?'Send to':'Queue for'} {data?.active} active {data?.active===1?'subscriber':'subscribers'}</small>
         <h3 className="h5 mt-2">{subject}</h3>
         <p style={{whiteSpace:'pre-wrap'}}>{body}</p>
         <small>Each subscriber gets a separate email. Sending cannot be undone.</small>

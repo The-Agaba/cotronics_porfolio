@@ -127,7 +127,7 @@ export default function AdminRoutes() {
                 { key: 'authorName', label: 'Author' },
                 { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'] },
                 { key: 'excerpt', label: 'Summary for the website and newsletter', type: 'textarea' },
-                { key: 'contentHtml', label: 'Content (HTML)', type: 'textarea' },
+                { key: 'contentHtml', label: 'Article text (basic formatting optional)', type: 'textarea' },
                 { key: 'coverMediaId', label: 'Blog Cover Image', type: 'media' },
               ]}
             />

@@ -1,4 +1,4 @@
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import type { AdminUserSession } from './AdminLayout';
 import React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,7 +14,7 @@ export const AdminInboxPage: React.FC = () => {
   });
   const qc = useQueryClient();
   const { data: inquiries } = useQuery({ queryKey: ['admin-inquiries'], queryFn: () => apiFetch<any>('/api/admin/inquiries') });
-  const { data: subscribers } = useQuery({ queryKey: ['admin-newsletter'], queryFn: () => apiFetch<any>('/api/admin/newsletter') });
+  const { data: subscribers } = useQuery({ queryKey: ['admin-newsletter'], enabled: !canReview, queryFn: () => apiFetch<any>('/api/admin/newsletter') });
 
   const markRead = async (inq: any) => {
     await apiFetch(`/api/admin/inquiries/${inq.id}`, {
@@ -25,18 +25,14 @@ export const AdminInboxPage: React.FC = () => {
     qc.invalidateQueries({ queryKey: ['admin-dashboard'] });
   };
 
-  const unsubscribe = async (id: number) => {
-    await apiFetch(`/api/admin/newsletter/${id}/unsubscribe`, { method: 'PATCH' });
-    qc.invalidateQueries({ queryKey: ['admin-newsletter'] });
-  };
-
   return (
     <div className="d-flex flex-column gap-4">
       <div className="admin-inbox-header d-flex justify-content-between align-items-center">
-        <h2>Messages &amp; Newsletter</h2>
+        <h2>Messages</h2>
         <div className="d-flex gap-2">
           <a href="/api/admin/inquiries/export" className="btn btn-sm btn-outline-dark">Export Inquiries CSV</a>
-          <a href="/api/admin/newsletter/export" className="btn btn-sm btn-outline-dark">Export Subscribers CSV</a>
+          {canReview ? <Link to="/admin/newsletter" className="btn btn-sm btn-outline-dark">Manage newsletter</Link> :
+            <a href="/api/admin/newsletter/export" className="btn btn-sm btn-outline-dark">Export Subscribers CSV</a>}
         </div>
       </div>
 
@@ -69,11 +65,11 @@ export const AdminInboxPage: React.FC = () => {
                   <td data-label="Subject" className="small">{i.subject}</td>
                   <td data-label="Message" className="small">{i.message}</td>
                   <td data-label="Status"><span className="badge bg-secondary">{i.replyStatus}</span></td>
-                  <td data-actions="">
+                  {canReview && <td data-actions="">
                     <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => markRead(i)}>
                       {i.read ? 'Mark Unread' : 'Mark Read'}
                     </button>
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>
@@ -81,28 +77,21 @@ export const AdminInboxPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="card border-0 shadow-sm p-4">
+      {!canReview && <div className="card border-0 shadow-sm p-4">
         <h3 className="h5 mb-3">Newsletter Subscribers</h3>
         <table className="table table-sm mb-0">
-          <thead><tr><th>Email</th><th>Status</th><th>Subscribed</th><th></th></tr></thead>
+          <thead><tr><th>Email</th><th>Status</th><th>Subscribed</th></tr></thead>
           <tbody>
             {(subscribers?.items || []).map((s: any) => (
               <tr key={s.id}>
                 <td data-label="Email">{s.email}</td>
                 <td data-label="Status"><span className={`badge ${s.active ? 'bg-success' : 'bg-secondary'}`}>{s.active ? 'Active' : 'Unsubscribed'}</span></td>
                 <td data-label="Subscribed" className="small">{new Date(s.createdAt).toLocaleDateString()}</td>
-                <td data-actions="">
-                  {s.active && (
-                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => unsubscribe(s.id)}>
-                      Unsubscribe
-                    </button>
-                  )}
-                </td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
     </div>
   );
 };
