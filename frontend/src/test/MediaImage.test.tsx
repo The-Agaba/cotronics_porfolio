@@ -2,6 +2,14 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { it, expect } from 'vitest';
 import { MediaImage } from '../components/MediaImage';
 
+it.each(['choose-1.png','choose-2.png','contact.jpg'])('serves %s locally even with legacy content', name => {
+  render(<MediaImage src={'https://cutesolution.com/html/techvio/assets/img/' + name} alt="Section" />);
+  const image = screen.getByAltText('Section');
+  expect(image.getAttribute('src')).toMatch(/^\/optimized\/.*\.webp$/);
+  fireEvent.error(image);
+  expect(image.getAttribute('src')).toBe('/api/public/media/seed/artwork/' + name.split('.')[0] + '.webp');
+});
+
 it('selects smaller copies and retries the original when a display copy fails', () => {
   const src = '/api/public/media/seed/pdf_p13_img1.png';
   render(<MediaImage src={src} alt="Project" />);

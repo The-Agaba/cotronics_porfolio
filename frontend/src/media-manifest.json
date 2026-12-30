@@ -1,4 +1,22 @@
 {
+  "/api/public/media/seed/artwork/choose-1.webp": [
+    [
+      800,
+      "/optimized/a566adc9f5af4038.webp"
+    ]
+  ],
+  "/api/public/media/seed/artwork/choose-2.webp": [
+    [
+      800,
+      "/optimized/169ffdd1e5190f5b.webp"
+    ]
+  ],
+  "/api/public/media/seed/artwork/contact.webp": [
+    [
+      600,
+      "/optimized/19d7880c9e0e3f91.webp"
+    ]
+  ],
   "/api/public/media/seed/favicon.png": [
     [
       192,

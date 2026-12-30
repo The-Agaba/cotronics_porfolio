@@ -11,7 +11,7 @@ async function generate() {
   let before = 0, after = 0;
   for (const file of (await fs.readdir(root, {recursive:true})).sort()) {
     const name = file.replaceAll('\\','/');
-    if (!/\.(png|jpg|svg)$/i.test(name)) continue;
+    if (!/\.(png|jpg|svg|webp)$/i.test(name)) continue;
     const bytes = await fs.readFile(root + '/' + name);
     const variants = [];
     const save = async (data, width, ext) => {
@@ -21,7 +21,10 @@ async function generate() {
       variants.push([width, '/optimized/' + asset]);
     };
     before += bytes.length;
-    if (name.endsWith('.svg')) {
+    if (name.endsWith('.webp')) {
+      await save(bytes, (await sharp(bytes).metadata()).width, 'webp');
+      after += bytes.length;
+    } else if (name.endsWith('.svg')) {
       await save(bytes, 0, 'svg');
       after += bytes.length;
     } else {

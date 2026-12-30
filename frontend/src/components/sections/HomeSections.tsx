@@ -139,9 +139,10 @@ export const WhyChooseSection: React.FC<{ section?: PageSection; reverse?: boole
         <div className={`row align-items-center g-5 why-choose-layout ${reverse ? 'flex-lg-row-reverse' : ''}`}>
           <div className="col-lg-6 why-artwork-column">
             <MediaImage sizes="(min-width: 1400px) 640px, (min-width: 992px) 50vw, 100vw"
+              loading="eager"
               src={section?.mediaUrl || (reverse
-                ? 'https://cutesolution.com/html/techvio/assets/img/choose-2.png'
-                : 'https://cutesolution.com/html/techvio/assets/img/choose-1.png')}
+                ? '/api/public/media/seed/artwork/choose-2.webp'
+                : '/api/public/media/seed/artwork/choose-1.webp')}
               alt={section?.title || 'CO-TRONICS'}
               className="w-100 reference-artwork why-artwork"
             />
@@ -437,7 +438,8 @@ export const HomeContactSection: React.FC<{ bundle: SiteBundle; section?: PageSe
         <div className="col-lg-5 contact-artwork-column">
           <div className="contact-artwork-wrap">
             <MediaImage sizes="(min-width: 1400px) 640px, (min-width: 992px) 50vw, 100vw"
-              src={section?.mediaUrl || 'https://cutesolution.com/html/techvio/assets/img/contact.jpg'}
+              loading="eager"
+              src={section?.mediaUrl || '/api/public/media/seed/artwork/contact.webp'}
               alt="Contact CO-TRONICS"
               className="w-100 contact-artwork reference-artwork"
             />
