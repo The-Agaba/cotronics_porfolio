@@ -1,5 +1,7 @@
 package tz.co.cotronics.controller;
 
+import tz.co.cotronics.WhatsApp;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -409,18 +411,7 @@ public class AdminContentController {
         try {
             Map<String, Object> links = objectMapper.readValue(socialJson == null ? "{}" : socialJson, Map.class);
             Object whatsapp = links.get("whatsapp");
-            if (!(whatsapp instanceof String raw) || raw.isBlank()) {
-                throw new IllegalArgumentException("Every team member needs a WhatsApp number or link");
-            }
-            String whatsappValue = raw.trim();
-            if (!whatsappValue.startsWith("http")) {
-                String digits = whatsappValue.replaceAll("\\D", "");
-                if (digits.length() < 7) {
-                    throw new IllegalArgumentException("Enter a valid WhatsApp phone number");
-                }
-                whatsappValue = "https://wa.me/" + digits;
-            }
-            links.put("whatsapp", whatsappValue);
+            links.put("whatsapp", WhatsApp.link(whatsapp instanceof String value ? value : null));
             for (String platform : List.of("whatsapp", "linkedin", "instagram")) {
                 Object link = links.get(platform);
                 if (link != null && !String.valueOf(link).isBlank() && !String.valueOf(link).startsWith("http")) {

@@ -37,6 +37,7 @@ export interface ContactInfo {
   mapEmbedUrl?: string;
   openingHours?: string;
   whatsappNumber?: string;
+  whatsappUrl?: string;
   branchesJson: string;
 }
 

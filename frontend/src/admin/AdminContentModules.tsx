@@ -1,3 +1,5 @@
+import { numberForEdit } from './WhatsAppNumber';
+import { TeamProfileFields } from './TeamProfileFields';
 import { MediaImage } from '../components/MediaImage';
 import { Portrait } from '../components/Portrait';
 import React, { useState } from 'react';
@@ -34,6 +36,10 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
   const [publish, setPublish] = useState(false);
   const openEditor = (item: Record<string, any>) => {
     const draft = {...item};
+    if (endpoint.endsWith('/team')) {
+      const links = parseSocialLinks(item.socialJson);
+      draft.socialJson = JSON.stringify({ ...links, whatsapp: numberForEdit(links.whatsapp) });
+    }
     if (portfolio && item.completedDate && !/^\d{4}-\d{2}-\d{2}$/.test(item.completedDate)) {
       draft.progress = item.completedDate;
       draft.completedDate = '';
@@ -77,7 +83,7 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
     if (endpoint.endsWith('/team')) {
       const links = parseSocialLinks(editing.socialJson ?? '{}');
       if (!links.whatsapp?.trim()) {
-        setFeedback({ message: 'A WhatsApp number or link is required for every team member.', tone: 'error' });
+        setFeedback({ message: 'A WhatsApp number is required for every team member.', tone: 'error' });
         return;
       }
     }
@@ -158,7 +164,7 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
             </label>}
             {portfolio && <PortfolioFields value={editing} onChange={setEditing} media={mediaItems} />}
             <div className="row g-3">
-              {fields.map((f) => (
+              {fields.filter(f => !endpoint.endsWith('/team') || !['photoId', 'socialJson'].includes(f.key)).map((f) => (
                 <div key={f.key} className={f.type === 'textarea' ? 'col-12' : 'col-md-6'}>
                   <label htmlFor={f.key} className="form-label small fw-bold">{f.label}{f.required && " *"}</label>
                   {f.key === 'completedDate' && !editing.completedDate && <select className="form-select mb-2" aria-label="Project progress" value={editing.progress||'Ongoing'} onChange={e=>setEditing({...editing,progress:e.target.value})}>
@@ -183,14 +189,6 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
                         f.key === 'photoId' ? <div style={{ width: 80 }}><Portrait src={mediaItems.find(m => m.id === editing[f.key])?.publicUrl} alt="Selected portrait" /></div> : <MediaImage sizes="96px" src={mediaItems.find((media) => media.id === editing[f.key]).publicUrl} alt="Selected preview" className="mt-2 rounded" style={{ width: 96, height: 64, objectFit: 'cover' }} />
                       )}
                     </>
-                  ) : f.type === 'social' ? (
-                    <div className="row g-2">
-                      {(['whatsapp', 'linkedin', 'instagram'] as const).map((platform) => {
-                        const links = parseSocialLinks(editing[f.key] ?? '{}');
-                        const isWhatsapp = platform === 'whatsapp';
-                        return <div className="col-md-4" key={platform}><label className="form-label small text-muted text-capitalize">{isWhatsapp ? 'WhatsApp number or link (required)' : `${platform} (optional)`}</label><input type={isWhatsapp ? 'text' : 'url'} inputMode={isWhatsapp ? 'tel' : undefined} required={isWhatsapp} className="form-control" placeholder={isWhatsapp ? '255700000000 or https://wa.me/...' : 'https://...'} value={links[platform] || ''} onChange={(e) => setEditing({ ...editing, [f.key]: JSON.stringify({ ...links, [platform]: e.target.value }) })} /></div>;
-                      })}
-                    </div>
                   ) : f.type === 'select' ? (
                     <select id={f.key} className="form-select" value={editing[f.key] ?? ''} onChange={(e) => setEditing({ ...editing, [f.key]: e.target.value })}>
                       {(f.options || []).map((opt) => <option key={opt} value={opt}>{opt}</option>)}
@@ -201,6 +199,10 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
                 </div>
               ))}
             </div>
+            {endpoint.endsWith('/team') && <TeamProfileFields media={mediaItems} photoId={editing.photoId}
+              links={parseSocialLinks(editing.socialJson)}
+              onPhoto={photoId => setEditing({ ...editing, photoId })}
+              onLinks={links => setEditing({ ...editing, socialJson: JSON.stringify(links) })} />}
             <div className="mt-3 d-flex gap-2">
               <button type="submit" className="btn btn-primary">{saving ? 'Saving…' : 'Save'}</button>
               <button type="button" className="btn btn-light" onClick={() => setEditing(null)}>Cancel</button>

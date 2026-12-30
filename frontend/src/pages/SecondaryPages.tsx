@@ -116,6 +116,7 @@ export const ContactPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => (
               <h3 className="h5 mb-2">Dodoma Headquarters</h3>
               <p className="mb-1"><strong>Address:</strong> {bundle.contact.address}</p>
               <p className="mb-1"><strong>Phone:</strong> {bundle.contact.phone}</p>
+              {bundle.contact.whatsappUrl && <p className="mb-1"><a href={bundle.contact.whatsappUrl} target="_blank" rel="noopener noreferrer"><i className="bi bi-whatsapp me-1" /> Chat on WhatsApp</a></p>}
               <p className="mb-1"><strong>Email:</strong> {bundle.contact.email}</p>
               <p className="mb-0"><strong>Hours:</strong> {bundle.contact.openingHours}</p>
             </div>

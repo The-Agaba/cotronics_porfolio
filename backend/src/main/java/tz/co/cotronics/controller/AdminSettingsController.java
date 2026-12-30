@@ -1,5 +1,7 @@
 package tz.co.cotronics.controller;
 
+import tz.co.cotronics.WhatsApp;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tz.co.cotronics.entity.*;
@@ -131,11 +133,9 @@ public class AdminSettingsController {
         existing.setAddress(req.getAddress());
         existing.setCity(req.getCity());
         existing.setCountry(req.getCountry());
-        if (req.getWhatsappNumber()==null || req.getWhatsappNumber().isBlank())
-            throw new IllegalArgumentException("Enter a WhatsApp number.");
         existing.setMapEmbedUrl(MapLocation.embed(req.getMapEmbedUrl()));
         existing.setOpeningHours(req.getOpeningHours());
-        existing.setWhatsappNumber(req.getWhatsappNumber());
+        existing.setWhatsappNumber(WhatsApp.number(req.getWhatsappNumber()));
         existing.setBranchesJson(req.getBranchesJson());
         ContactInfo saved = contactRepo.save(existing);
         auditService.log("UPDATE", "ContactInfo", String.valueOf(saved.getId()), "{}");
@@ -152,6 +152,7 @@ public class AdminSettingsController {
         if (!PLATFORM_ICONS.containsKey(platform)) {
             throw new IllegalArgumentException("Choose a supported platform");
         }
+        if ("whatsapp".equals(platform)) req.setUrl(WhatsApp.link(req.getUrl()));
         if (req.getUrl() == null || req.getUrl().isBlank()) {
             throw new IllegalArgumentException("Enter a link for this platform");
         }

@@ -1,5 +1,7 @@
 package tz.co.cotronics.entity;
 
+import tz.co.cotronics.WhatsApp;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -36,6 +38,8 @@ public class ContactInfo extends BaseTimestampEntity {
     public void setMapEmbedUrl(String mapEmbedUrl) { this.mapEmbedUrl = mapEmbedUrl; }
     public String getOpeningHours() { return openingHours; }
     public void setOpeningHours(String openingHours) { this.openingHours = openingHours; }
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    public String getWhatsappUrl() { return WhatsApp.contactLink(whatsappNumber); }
     public String getWhatsappNumber() { return whatsappNumber; }
     public void setWhatsappNumber(String whatsappNumber) { this.whatsappNumber = whatsappNumber; }
     public String getBranchesJson() { return branchesJson; }
