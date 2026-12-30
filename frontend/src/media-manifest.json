@@ -1,0 +1,550 @@
+{
+  "/api/public/media/seed/favicon.png": [
+    [
+      192,
+      "/optimized/a6c123cfe80197dd.webp"
+    ]
+  ],
+  "/api/public/media/seed/hero-globe.png": [
+    [
+      360,
+      "/optimized/432e7a869c8c271e.webp"
+    ],
+    [
+      500,
+      "/optimized/e93e70728765c201.webp"
+    ]
+  ],
+  "/api/public/media/seed/logo-dark.png": [
+    [
+      240,
+      "/optimized/e289e3d5b4e188e4.webp"
+    ]
+  ],
+  "/api/public/media/seed/logo-light.png": [
+    [
+      240,
+      "/optimized/3d7c83344e9892cc.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p01_img1.png": [
+    [
+      360,
+      "/optimized/24424d69318eb661.webp"
+    ],
+    [
+      736,
+      "/optimized/738574bcb8d05ed1.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p02_img1.png": [
+    [
+      288,
+      "/optimized/0cf28e183d156522.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p04_img1.png": [
+    [
+      360,
+      "/optimized/959a3fb294368f0a.webp"
+    ],
+    [
+      512,
+      "/optimized/2c6603fe68c66539.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p05_img1.png": [
+    [
+      409,
+      "/optimized/7cfe15e60584f161.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p05_img3.png": [
+    [
+      360,
+      "/optimized/3f20b48f88e8c740.webp"
+    ],
+    [
+      447,
+      "/optimized/79e94816d20e02d3.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p06_img1.png": [
+    [
+      360,
+      "/optimized/6d9da5b4ee19b19c.webp"
+    ],
+    [
+      740,
+      "/optimized/d2aed6d0ef4f7d9a.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p08_img1.png": [
+    [
+      360,
+      "/optimized/16683191194291ea.webp"
+    ],
+    [
+      720,
+      "/optimized/55f6e3781e2a181d.webp"
+    ],
+    [
+      1200,
+      "/optimized/50a89b84bbe409ee.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p08_img2.png": [
+    [
+      360,
+      "/optimized/bd173ae9d9f17e60.webp"
+    ],
+    [
+      720,
+      "/optimized/d5741d83c6d7a6cc.webp"
+    ],
+    [
+      960,
+      "/optimized/dfd65fc0ac1ab1a1.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p08_img3.png": [
+    [
+      360,
+      "/optimized/ca9095cf611e786d.webp"
+    ],
+    [
+      720,
+      "/optimized/3004e34d0efdbe38.webp"
+    ],
+    [
+      1008,
+      "/optimized/2f4df478395b09c4.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p08_img4.png": [
+    [
+      360,
+      "/optimized/e1760b519a18f9a2.webp"
+    ],
+    [
+      756,
+      "/optimized/b9ce511837572f9f.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p08_img5.png": [
+    [
+      360,
+      "/optimized/a1ef55207e8e82b8.webp"
+    ],
+    [
+      720,
+      "/optimized/28a430d86612d277.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p08_img6.png": [
+    [
+      360,
+      "/optimized/4a65ca609536a309.webp"
+    ],
+    [
+      756,
+      "/optimized/07aac62f5877c17f.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p09_img1.png": [
+    [
+      360,
+      "/optimized/170d87f93ec9c2d3.webp"
+    ],
+    [
+      720,
+      "/optimized/c7c1db163253e955.webp"
+    ],
+    [
+      1080,
+      "/optimized/e82fe6f30e0782a5.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p09_img2.png": [
+    [
+      360,
+      "/optimized/00302781be78db1f.webp"
+    ],
+    [
+      720,
+      "/optimized/9e15d414dcd8ef06.webp"
+    ],
+    [
+      1200,
+      "/optimized/c2f005246111a5d1.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p09_img3.png": [
+    [
+      360,
+      "/optimized/0d3a78b55e005f1b.webp"
+    ],
+    [
+      680,
+      "/optimized/ac275ad9c2728d81.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p09_img4.png": [
+    [
+      360,
+      "/optimized/f50694b35de9f1c1.webp"
+    ],
+    [
+      625,
+      "/optimized/2c66d56a059911a4.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p10_img1.png": [
+    [
+      360,
+      "/optimized/3ab3f2180ff7a51e.webp"
+    ],
+    [
+      640,
+      "/optimized/902ea332453b800a.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p10_img3.png": [
+    [
+      360,
+      "/optimized/423e978a3193a82e.webp"
+    ],
+    [
+      720,
+      "/optimized/0717c4f2f0555f57.webp"
+    ],
+    [
+      1080,
+      "/optimized/9e180a6fb9be8acb.webp"
+    ],
+    [
+      1600,
+      "/optimized/be6a238fe49e5165.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p10_img4.png": [
+    [
+      360,
+      "/optimized/a4e912213d5f04ef.webp"
+    ],
+    [
+      669,
+      "/optimized/963d4457f0612132.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p11_img2.png": [
+    [
+      360,
+      "/optimized/85c5f368b45cfb47.webp"
+    ],
+    [
+      720,
+      "/optimized/a100b9f9adc310f2.webp"
+    ],
+    [
+      1179,
+      "/optimized/e09666089f1f951e.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p12_img1.png": [
+    [
+      360,
+      "/optimized/dd2c5f63d1dd6c54.webp"
+    ],
+    [
+      735,
+      "/optimized/836feb39da9bf772.webp"
+    ]
+  ],
+  "/api/public/media/seed/pdf_p13_img1.png": [
+    [
+      360,
+      "/optimized/be0f52d0937a622f.webp"
+    ],
+    [
+      720,
+      "/optimized/4dee00d742c3770a.webp"
+    ],
+    [
+      1080,
+      "/optimized/b9af204161190b53.webp"
+    ],
+    [
+      1600,
+      "/optimized/adff68a1625a729d.webp"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-404.svg": [
+    [
+      0,
+      "/optimized/4e30a3f528366dbc.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-blog-1.svg": [
+    [
+      0,
+      "/optimized/810a29b02df37733.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-blog-2.svg": [
+    [
+      0,
+      "/optimized/47a287de204251c8.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-blog-3.svg": [
+    [
+      0,
+      "/optimized/ddbe8fa917df53ef.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-choose-1.svg": [
+    [
+      0,
+      "/optimized/66cafad810643dcf.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-choose-2.svg": [
+    [
+      0,
+      "/optimized/1addf59cfca10ccc.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-client-1.svg": [
+    [
+      0,
+      "/optimized/6af58babdcd7adfc.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-client-2.svg": [
+    [
+      0,
+      "/optimized/93613bf63d70dbc1.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-client-3.svg": [
+    [
+      0,
+      "/optimized/6590182392c7ba3e.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-client-4.svg": [
+    [
+      0,
+      "/optimized/89d2e1b866a05dd0.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-client-5.svg": [
+    [
+      0,
+      "/optimized/70c8397cd36292b8.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-client-6.svg": [
+    [
+      0,
+      "/optimized/21b3f2b2635589d0.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-contact.svg": [
+    [
+      0,
+      "/optimized/6853ea04512cdf77.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-portfolio.svg": [
+    [
+      0,
+      "/optimized/9875456022c1d1e2.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-team-3.svg": [
+    [
+      0,
+      "/optimized/65cbfaee2bc20442.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-team-4.svg": [
+    [
+      0,
+      "/optimized/65cbfaee2bc20442.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-team-ceo.svg": [
+    [
+      0,
+      "/optimized/54fccf713f87a591.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-testimonial-1.svg": [
+    [
+      0,
+      "/optimized/622c539818f91ca8.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-testimonial-2.svg": [
+    [
+      0,
+      "/optimized/a5e23a6a1ea47122.svg"
+    ]
+  ],
+  "/api/public/media/seed/placeholders/placeholder-testimonial-3.svg": [
+    [
+      0,
+      "/optimized/f3017f015ee794ae.svg"
+    ]
+  ],
+  "/api/public/media/seed/products/product-black-device-front.png": [
+    [
+      360,
+      "/optimized/74ed755431894edc.webp"
+    ],
+    [
+      756,
+      "/optimized/bec01c34cbb9607b.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-black-device-side.png": [
+    [
+      360,
+      "/optimized/bd53659a8a9cd7a1.webp"
+    ],
+    [
+      720,
+      "/optimized/8bff605d5a5c2c15.webp"
+    ],
+    [
+      1200,
+      "/optimized/e1150deab5cbd0ce.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-hero-assembly.png": [
+    [
+      360,
+      "/optimized/2b94ba277f15a71e.webp"
+    ],
+    [
+      720,
+      "/optimized/a0041d2cd497471a.webp"
+    ],
+    [
+      1080,
+      "/optimized/164f5976a6a79633.webp"
+    ],
+    [
+      1600,
+      "/optimized/71ba9bca30dc3bba.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-red-bowl-top.png": [
+    [
+      360,
+      "/optimized/025335c4c2d59102.webp"
+    ],
+    [
+      720,
+      "/optimized/8dce94b9d2898a15.webp"
+    ],
+    [
+      900,
+      "/optimized/9158d3fd0f64cae5.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-red-bowl.png": [
+    [
+      360,
+      "/optimized/01ea5138c0792521.webp"
+    ],
+    [
+      567,
+      "/optimized/ec4dc2e78eeb444e.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-red-bracket.png": [
+    [
+      360,
+      "/optimized/d08a6f04e5bae495.webp"
+    ],
+    [
+      567,
+      "/optimized/d3c62edcd27d0dc4.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-red-enclosure.png": [
+    [
+      360,
+      "/optimized/a93133b17c527ce9.webp"
+    ],
+    [
+      756,
+      "/optimized/6c31410f57510504.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-red-filter-assembly.png": [
+    [
+      360,
+      "/optimized/f5bd4714dfa6daee.webp"
+    ],
+    [
+      720,
+      "/optimized/bf49f15b11a1b6cd.webp"
+    ],
+    [
+      900,
+      "/optimized/b95cb8e7b294250f.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-red-stand.png": [
+    [
+      360,
+      "/optimized/66738648e93df89c.webp"
+    ],
+    [
+      720,
+      "/optimized/7540ad0c09bdb77e.webp"
+    ],
+    [
+      900,
+      "/optimized/91d8751e07e025af.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-wheel.png": [
+    [
+      360,
+      "/optimized/68db2b7d542f72d0.webp"
+    ],
+    [
+      756,
+      "/optimized/89bf41ab1f1cbc11.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-yellow-enclosure.png": [
+    [
+      360,
+      "/optimized/5c9ae102fd3ea7dc.webp"
+    ],
+    [
+      720,
+      "/optimized/9a1ab004ba1ff2f7.webp"
+    ],
+    [
+      1200,
+      "/optimized/1a8867734095648b.webp"
+    ]
+  ],
+  "/api/public/media/seed/products/product-yellow-print.png": [
+    [
+      360,
+      "/optimized/32a1fa76e1b5e243.webp"
+    ],
+    [
+      756,
+      "/optimized/83a6949ebae954ca.webp"
+    ]
+  ]
+}

@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    { "source": "/optimized/:asset*", "headers": [
+      { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+    ] }
+  ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://cotronicsporfolio-production.up.railway.app/api/:path*" },
     { "source": "/:file(robots.txt|sitemap.xml)", "destination": "https://cotronicsporfolio-production.up.railway.app/api/public/:file" },

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700" role="img" aria-labelledby="title desc">
+  <title id="title">Team member photo placeholder</title>
+  <desc id="desc">Neutral person silhouette used until a team member photo is uploaded.</desc>
+  <defs><linearGradient id="background" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#041F3E"/><stop offset="100%" stop-color="#173c68"/></linearGradient><linearGradient id="silhouette" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#F7921C"/><stop offset="100%" stop-color="#AB1F23"/></linearGradient></defs>
+  <rect width="600" height="700" rx="8" fill="url(#background)"/>
+  <circle cx="300" cy="245" r="92" fill="url(#silhouette)"/>
+  <path d="M128 570c18-126 83-190 172-190s154 64 172 190c3 22-14 40-36 40H164c-22 0-39-18-36-40Z" fill="url(#silhouette)"/>
+  <circle cx="300" cy="350" r="188" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.16"/>
+  <circle cx="300" cy="350" r="224" fill="none" stroke="#F7921C" stroke-width="2" stroke-dasharray="8 12" opacity="0.28"/>
+  <text x="300" y="650" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2">TEAM MEMBER</text>
+</svg>
