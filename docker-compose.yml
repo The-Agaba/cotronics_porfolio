@@ -44,7 +44,7 @@ services:
       MEDIA_SEED_DIR: /app/media/seed
     volumes:
       - uploads_data:/app/uploads
-      - ./media/seed:/app/media/seed:ro
+      - ./backend/media/seed:/app/media/seed:ro
     ports:
       - "127.0.0.1:8080:8080"
 

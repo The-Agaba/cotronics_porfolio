@@ -13,9 +13,9 @@
 !frontend/src/**
 !frontend/public/
 !frontend/public/**
-!media/
-!media/seed/
-!media/seed/**
+!backend/media/
+!backend/media/seed/
+!backend/media/seed/**
 backend/target
 backend/uploads
 frontend/node_modules

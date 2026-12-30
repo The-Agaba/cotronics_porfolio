@@ -16,7 +16,7 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 RUN addgroup -S app && adduser -S -G app app && mkdir uploads && chown app:app uploads
 COPY --from=build /service/target/*.jar /app/site.jar
-COPY media/seed /app/media/seed
+COPY backend/media/seed /app/media/seed
 ENV MEDIA_STORAGE_DIR=/app/uploads MEDIA_SEED_DIR=/app/media/seed COOKIE_SECURE=true
 USER app
 EXPOSE 8080
