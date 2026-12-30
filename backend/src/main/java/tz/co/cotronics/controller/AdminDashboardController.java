@@ -20,12 +20,11 @@ public class AdminDashboardController {
     private final NewsletterSubscriberRepository newsletterRepo;
     private final MediaAssetRepository mediaRepo;
     private final TeamMemberRepository teamRepo;
-    private final AuditLogRepository auditRepo;
 
     public AdminDashboardController(ServiceItemRepository serviceRepo, PortfolioItemRepository portfolioRepo,
                                     BlogPostRepository blogRepo, InquiryRepository inquiryRepo,
                                     NewsletterSubscriberRepository newsletterRepo, MediaAssetRepository mediaRepo,
-                                    TeamMemberRepository teamRepo, AuditLogRepository auditRepo) {
+                                    TeamMemberRepository teamRepo) {
         this.serviceRepo = serviceRepo;
         this.portfolioRepo = portfolioRepo;
         this.blogRepo = blogRepo;
@@ -33,7 +32,6 @@ public class AdminDashboardController {
         this.newsletterRepo = newsletterRepo;
         this.mediaRepo = mediaRepo;
         this.teamRepo = teamRepo;
-        this.auditRepo = auditRepo;
     }
 
     @GetMapping
@@ -47,7 +45,6 @@ public class AdminDashboardController {
         stats.put("totalInquiries", inquiryRepo.count());
         stats.put("activeSubscribers", newsletterRepo.countByActiveTrue());
         stats.put("mediaCount", mediaRepo.findByDeletedAtIsNullOrderByCreatedAtDesc(PageRequest.of(0, 1)).getTotalElements());
-        stats.put("recentActivity", auditRepo.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 10)).getContent());
         return stats;
     }
 }

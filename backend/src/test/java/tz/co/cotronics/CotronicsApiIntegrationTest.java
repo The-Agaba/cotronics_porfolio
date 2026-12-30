@@ -412,4 +412,20 @@ class CotronicsApiIntegrationTest {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.message").exists());
     }
+    @org.junit.jupiter.api.Test
+    @WithMockUser(roles="SUPER_ADMIN")
+    void combinedLogsFilterBeforePagination() throws Exception {
+        db.update("insert into site_issues(area,problem) values('Log filter check','IMAGE')");
+        mockMvc.perform(get("/api/admin/logs?search=filter&source=System&level=Error"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].area").value("Log filter check"))
+            .andExpect(jsonPath("$.content[0].tie").doesNotExist());
+        mockMvc.perform(get("/api/admin/logs?search=filter&source=Audit"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.content").isEmpty());
+    }
+
+    @org.junit.jupiter.api.Test
+    @WithMockUser(roles="EDITOR")
+    void logsArePrivate() throws Exception {
+        mockMvc.perform(get("/api/admin/logs")).andExpect(status().isForbidden());
+    }
 }
