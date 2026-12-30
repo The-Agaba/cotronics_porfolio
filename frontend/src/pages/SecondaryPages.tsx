@@ -22,6 +22,10 @@ export const PricingPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => (
     <PageBanner title="Pricing Plans" breadcrumb="Pricing" />
     <section className="section-padding bg-grey">
       <div className="container">
+        <aside className="pricing-note" aria-label="Package pricing">
+          <p><strong>Package pricing</strong><br />All listed prices are negotiable.</p>
+          <RippleButton to="/contact">Contact Us</RippleButton>
+        </aside>
         <div className="row g-4">
           {bundle.pricing.map((plan) => {
             let feats: string[] = [];

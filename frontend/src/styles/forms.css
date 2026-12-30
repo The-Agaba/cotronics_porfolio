@@ -112,7 +112,6 @@
   #root .inquiry-field textarea { height: 88px; resize: vertical; }
   .inquiry-message > i { align-self: start; }
   .signup-form { flex-direction: column !important; }
-  .signup-form .default-btn { background: var(--brand-primary); color: white; }
   .launch-countdown { gap: 5px !important; }
   .launch-countdown > div { min-width: 0 !important; flex: 1; padding: 10px 3px !important; }
   .blog-comment-form, .blog-comments { padding: 18px; }

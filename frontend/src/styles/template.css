@@ -146,7 +146,7 @@ p {
   z-index: 1;
   color: #ffffff;
   background-color: var(--brand-primary);
-  transition: 0.4s;
+  transition: box-shadow .2s ease;
   border-radius: var(--radius-btn);
   font-weight: 600;
   font-size: 16px;
@@ -157,6 +157,15 @@ p {
 .default-btn-two {
   background-color: #ffffff;
   color: var(--brand-secondary);
+  --action-hover: var(--brand-primary);
+}
+
+/* Keep the action distinct from dark banners, including the transparent header. */
+:is(.home-section, .hire-section, .footer-subscribe-wrapper,
+    .navbar-section:not(.is-sticky, .navbar-solid) .desktop-nav)
+    :is(.default-btn, .default-btn-one, .default-btn-two) {
+  --action-hover: var(--brand-accent);
+  --action-ink: var(--brand-secondary);
 }
 
 .default-btn .ripple-span,
@@ -167,23 +176,25 @@ p {
   width: 0;
   height: 0;
   border-radius: 50%;
-  background-color: var(--brand-secondary);
+  background-color: inherit;
+  pointer-events: none;
   transition: width 0.5s ease-in-out, height 0.5s ease-in-out;
   transform: translate(-50%, -50%);
   z-index: -1;
 }
 
-.default-btn-two .ripple-span {
-  background-color: var(--brand-primary);
+:is(.default-btn, .default-btn-one, .default-btn-two):is(:hover, :focus-visible):not(:disabled) {
+  background-color: color-mix(in srgb, var(--action-hover, var(--brand-secondary)) 90%, white);
+  color: var(--action-ink, white);
 }
 
-.default-btn:hover, .default-btn-one:hover, .default-btn-two:hover {
-  color: #ffffff;
+:is(.default-btn, .default-btn-one, .default-btn-two):focus-visible {
+  outline: 2px solid var(--action-hover, var(--brand-secondary));
+  outline-offset: 3px;
 }
 
-.default-btn:hover .ripple-span,
-.default-btn-one:hover .ripple-span,
-.default-btn-two:hover .ripple-span {
+:is(.default-btn, .default-btn-one, .default-btn-two):hover:not(:disabled) .ripple-span {
+  background-color: var(--action-hover, var(--brand-secondary));
   width: 260%;
   height: 562.5px;
 }
@@ -1270,6 +1281,28 @@ p {
 }
 
 /* Pricing */
+.pricing-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  margin-bottom: 32px;
+  border-radius: 8px;
+  border-left: 4px solid var(--brand-accent);
+  background: var(--surface-card);
+}
+.pricing-note p { margin: 0; line-height: 1.5; }
+.pricing-note strong { color: var(--text-heading); }
+.pricing-note .default-btn { flex-shrink: 0; padding: 9px 20px; }
+@media (max-width: 575px) {
+  .pricing-note { padding: 14px; gap: 10px; margin-bottom: 22px; }
+  .pricing-note p { font-size: 15px; }
+  .pricing-note .default-btn { padding: 9px 12px; font-size: 15px; }
+}
+@media (max-width: 359px) {
+  .pricing-note { flex-direction: column; align-items: flex-start; }
+}
 .single-pricing-box {
   background: #ffffff;
   border-radius: 6px;
@@ -1417,6 +1450,11 @@ p {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
+}
+.go-top:is(:hover, :focus-visible) {
+  background: var(--brand-accent);
+  color: var(--brand-secondary);
+  box-shadow: 0 0 0 2px var(--brand-secondary);
 }
 
 /* Scroll Reveal */

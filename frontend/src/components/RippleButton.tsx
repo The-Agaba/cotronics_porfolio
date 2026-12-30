@@ -35,7 +35,7 @@ export const RippleButton: React.FC<Props> = ({
 
   if (to) {
     return (
-      <Link to={to} className={baseClass} onMouseEnter={handleMouse} onMouseLeave={handleMouse}>
+      <Link to={to} className={baseClass} onClick={onClick} onMouseEnter={handleMouse} onMouseLeave={handleMouse}>
         {children}
         <span ref={spanRef} className="ripple-span" />
       </Link>
@@ -43,7 +43,7 @@ export const RippleButton: React.FC<Props> = ({
   }
   if (href) {
     return (
-      <a href={href} className={baseClass} onMouseEnter={handleMouse} onMouseLeave={handleMouse}>
+      <a href={href} className={baseClass} onClick={onClick} onMouseEnter={handleMouse} onMouseLeave={handleMouse}>
         {children}
         <span ref={spanRef} className="ripple-span" />
       </a>
