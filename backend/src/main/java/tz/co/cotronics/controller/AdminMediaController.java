@@ -47,8 +47,11 @@ public class AdminMediaController {
     @PostMapping("/upload")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
     public MediaAsset upload(@RequestParam("file") MultipartFile file,
+                             @RequestParam(required = false) MultipartFile small,
+                             @RequestParam(required = false) MultipartFile large,
+                             @RequestParam(defaultValue = "0") int width,
                              @RequestParam(required = false, defaultValue = "") String altText) {
-        StorageService.StoredFile stored = storageService.store(file);
+        StorageService.StoredFile stored = storageService.store(file, small, large, width);
         MediaAsset asset = new MediaAsset();
         asset.setFilename(stored.filename());
         asset.setOriginalFilename(file.getOriginalFilename() != null ? file.getOriginalFilename() : stored.filename());

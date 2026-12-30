@@ -11,7 +11,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.Set;
 import java.util.UUID;
 
@@ -39,7 +38,7 @@ public class LocalDiskStorageService implements StorageService {
     }
 
     @Override
-    public StoredFile store(MultipartFile file) {
+    public StoredFile store(MultipartFile file, MultipartFile small, MultipartFile large, int width) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Uploaded file is empty");
         }
@@ -55,14 +54,27 @@ public class LocalDiskStorageService implements StorageService {
             throw new IllegalArgumentException("The uploaded image type does not match its file contents");
         }
         String ext = extensionForMime(contentType);
-        String uuidName = UUID.randomUUID() + ext;
+        if (small != null || large != null) {
+            if (small == null || width <= 480 || width > 1440 ||
+                    !(contentType.equals("image/png") || contentType.equals("image/jpeg"))) {
+                throw new IllegalArgumentException("Invalid image preview");
+            }
+            validatePreview(small, 160 * 1024);
+            if (large != null) validatePreview(large, 640 * 1024);
+        }
+        // s = thumbnail and original, r = thumbnail and full display copy.
+        String suffix = small == null ? "" : (large == null ? ".s" : ".r") + width;
+        String uuidName = UUID.randomUUID() + suffix + ext;
         Path target = uploadRoot.resolve(uuidName).normalize();
         if (!target.startsWith(uploadRoot)) {
             throw new SecurityException("Invalid storage path");
         }
         try {
-            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+            copy(file, target);
+            if (small != null) copy(small, uploadRoot.resolve(uuidName + ".small.webp"));
+            if (large != null) copy(large, uploadRoot.resolve(uuidName + ".large.webp"));
         } catch (IOException e) {
+            delete("uploads/" + uuidName);
             throw new IllegalStateException("Failed to store uploaded file", e);
         }
         return new StoredFile(
@@ -72,6 +84,18 @@ public class LocalDiskStorageService implements StorageService {
             contentType,
             file.getSize()
         );
+    }
+
+    private void copy(MultipartFile file, Path path) throws IOException {
+        try (InputStream input = file.getInputStream()) {
+            Files.copy(input, path);
+        }
+    }
+
+    private void validatePreview(MultipartFile preview, long limit) {
+        if (preview.isEmpty() || preview.getSize() > limit || !"image/webp".equals(detectContentType(preview))) {
+            throw new IllegalArgumentException("Invalid WebP preview");
+        }
     }
 
     @Override
@@ -110,6 +134,8 @@ public class LocalDiskStorageService implements StorageService {
         if (resolved.startsWith(uploadRoot)) {
             try {
                 Files.deleteIfExists(resolved);
+                Files.deleteIfExists(resolved.resolveSibling(resolved.getFileName() + ".small.webp"));
+                Files.deleteIfExists(resolved.resolveSibling(resolved.getFileName() + ".large.webp"));
             } catch (IOException ignored) {
             }
         }
