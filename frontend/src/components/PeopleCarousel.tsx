@@ -19,7 +19,36 @@ function capacity(kind: Kind) {
 function Controls({ label, count }: { label: string; count: number }) {
   const swiper = useSwiper();
   const [current, setCurrent] = useState(swiper.realIndex || 0);
-  const [playing, setPlaying] = useState(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const el = swiper.el;
+    if (!el) return;
+    let held = false;
+    const hold = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest('.people-card') || !swiper.autoplay.running) return;
+      held = true;
+      swiper.autoplay.stop();
+    };
+    const release = () => {
+      if (held && !swiper.destroyed) swiper.autoplay.start();
+      held = false;
+    };
+    const focus = () => { if (swiper.autoplay.running) swiper.autoplay.pause(); };
+    const blur = () => { if (swiper.autoplay.running && swiper.autoplay.paused) swiper.autoplay.resume(); };
+    el.addEventListener('focusin', focus);
+    el.addEventListener('focusout', blur);
+    el.addEventListener('pointerdown', hold);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('blur', release);
+    return () => {
+      el.removeEventListener('focusin', focus);
+      el.removeEventListener('focusout', blur);
+      el.removeEventListener('pointerdown', hold);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+      window.removeEventListener('blur', release);
+    };
+  }, [swiper]);
   useEffect(() => {
     const update = () => setCurrent(swiper.realIndex);
     swiper.on('realIndexChange', update);
@@ -33,14 +62,6 @@ function Controls({ label, count }: { label: string; count: number }) {
     <span>{current + 1} / {count}</span>
     <button type="button" aria-label={`Next ${label}`} onClick={() => swiper.slideNext()}>
       <i className="bi bi-chevron-right" aria-hidden="true" />
-    </button>
-    <button type="button" aria-label={`${playing ? 'Pause' : 'Play'} ${label} slideshow`}
-      onClick={() => {
-        if (playing) swiper.autoplay.stop();
-        else swiper.autoplay.start();
-        setPlaying(!playing);
-      }}>
-      <i className={playing ? 'bi bi-pause-fill' : 'bi bi-play-fill'} aria-hidden="true" />
     </button>
   </div>;
 }
@@ -67,7 +88,7 @@ export function PeopleCarousel({ kind, children }: { kind: Kind; children: React
       modules={[Autoplay, A11y]} slidesPerView={slots} spaceBetween={gap}
       loop speed={reducedMotion ? 0 : 550}
       autoplay={reducedMotion ? false : { delay: kind === 'team' ? 5500 : 7500,
-        pauseOnMouseEnter: true, disableOnInteraction: false }}
+        pauseOnMouseEnter: false, disableOnInteraction: false }}
       a11y={{ containerMessage: kind === 'team' ? 'Team members' : 'Client feedback' }}>
       {children.map(card => <SwiperSlide key={card.key} className="people-card">{card}</SwiperSlide>)}
       <div slot="container-end">

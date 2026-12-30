@@ -26,7 +26,7 @@ it.each([['team', 4], ['testimonials', 3]] as const)(
     expect(container.querySelectorAll('.people-row .people-card')).toHaveLength(capacity);
     rerender(row(capacity + 1));
     expect(container.querySelectorAll('.swiper-slide')).toHaveLength(capacity + 1);
-    expect(getByRole('button', { name: /^Play / })).toBeTruthy();
+    expect(container.querySelectorAll('.people-controls button')).toHaveLength(2);
     fireEvent.click(getByRole('button', { name: /^Next / }));
     expect(container.querySelector('.people-controls span')?.textContent).toBe('2 / ' + (capacity + 1));
     rerender(row(2));

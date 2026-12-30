@@ -1,4 +1,4 @@
-import { MediaImage } from './MediaImage';
+import { HomeLogo } from './HomeLogo';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { publicApi } from '../api/client';
@@ -88,16 +88,10 @@ export const Footer: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
           <div className="container">
             <div className="row g-4">
               <div className="col-lg-4 col-md-6">
-                <Link to="/" className="d-inline-block mb-3">
-                  {bundle.branding.logoLightUrl ? (
-                    <MediaImage src={bundle.branding.logoLightUrl} alt={bundle.company.shortName} style={{ height: '52px', borderRadius: 0 }} />
-                  ) : (
-                    <h3 className="border-0 pb-0 mb-0">{bundle.company.shortName}</h3>
-                  )}
-                </Link>
+                <div className="mb-3"><HomeLogo src={bundle.branding.logoLightUrl} name={bundle.company.shortName} height={52} /></div>
                 <p>{bundle.company.tagline}</p>
                 <div className="d-flex gap-2 mt-3">
-                  {bundle.socialLinks.map((s) => (
+                  {bundle.socialLinks.filter(s => /^https?:\/\//i.test(s.url?.trim())).map((s) => (
                     <a
                       key={s.id}
                       href={s.url}
@@ -125,6 +119,9 @@ export const Footer: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
               <div className="col-lg-2 col-md-6">
                 <h3>Useful Links</h3>
                 <ul className="list-unstyled d-flex flex-column gap-2">
+                  {bundle.legal?.COOKIE_POLICY?.contentHtml && <li><Link to="/cookie-policy">{bundle.legal.COOKIE_POLICY.title}</Link></li>}
+                  {bundle.legal?.DISCLAIMER?.contentHtml && <li><Link to="/disclaimer">{bundle.legal.DISCLAIMER.title}</Link></li>}
+                  <li><Link to="/contact?purpose=collaboration#inquiry">Want to join us?</Link></li>
                   {footerUseful.map((item) => (
                     <li key={item.id}><Link to={item.url}>{item.label}</Link></li>
                   ))}
@@ -179,11 +176,11 @@ export const Footer: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
 
       <button
         type="button"
-        aria-label="Scroll to top"
-        className={`go-top ${scrollY > 600 ? 'active' : ''}`}
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label={scrollY <= 5 ? 'Scroll to bottom' : 'Scroll to top'}
+        className="go-top active"
+        onClick={() => window.scrollTo({ top: scrollY <= 5 ? document.documentElement.scrollHeight : 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
       >
-        <i className="bi bi-chevron-up" />
+        <i className={scrollY <= 5 ? 'bi bi-chevron-down' : 'bi bi-chevron-up'} />
       </button>
     </>
   );

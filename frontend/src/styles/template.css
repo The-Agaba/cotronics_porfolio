@@ -1742,8 +1742,8 @@ p {
 }
 
 .home-section {
-  min-height: 720px;
-  padding: 118px 0 92px;
+  min-height: 665px;
+  padding: 108px 0 82px;
 }
 
 .home-section .main-banner-content h1 {
@@ -2345,3 +2345,16 @@ p {
 
   .single-portfolio { margin-bottom: 16px; height: calc(100% - 16px); }
 }
+
+.brand-pieces { display:grid }
+.brand-pieces > * { grid-area:1/1; }
+.brand-pieces > :first-child { clip-path:inset(0 66% 0 0); --offset:-7px; }
+.brand-pieces > :nth-child(2) { clip-path:inset(0 33% 0 33%); --offset:0px; }
+.brand-pieces > :last-child { clip-path:inset(0 0 0 66%); --offset:7px; }
+backend/src/main/resources/db/migrationedia (prefers-reduced-motion:no-preference) {
+  .brand-pieces.moving > * { animation:assemble .58s ease-in-out }
+  .brand-pieces.moving > :nth-child(2) { --lift:-6px }
+}
+@keyframes assemble { 35% { transform:translate(var(--offset),var(--lift,3px)) } }
+
+.people-card img { -webkit-touch-callout:none; user-select:none; -webkit-user-drag:none; }

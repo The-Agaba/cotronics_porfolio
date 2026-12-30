@@ -90,6 +90,8 @@ function SitePages({bundle}:{bundle:import('./types/site').SiteBundle}) {
         <Route path="/blog/:slug" element={<BlogDetailPage bundle={bundle} />} />
         <Route path="/contact" element={<ContactPage bundle={bundle} />} />
         <Route path="/coming-soon" element={<ComingSoonPage bundle={bundle} />} />
+        <Route path="/cookie-policy" element={<LegalPage bundle={bundle} docType="COOKIE_POLICY" />} />
+        <Route path="/disclaimer" element={<LegalPage bundle={bundle} docType="DISCLAIMER" />} />
         <Route path="/privacy-policy" element={<LegalPage bundle={bundle} docType="PRIVACY_POLICY" />} />
         <Route path="/terms-conditions" element={<LegalPage bundle={bundle} docType="TERMS_CONDITIONS" />} />
         <Route path="*" element={<NotFoundPage bundle={bundle} />} />

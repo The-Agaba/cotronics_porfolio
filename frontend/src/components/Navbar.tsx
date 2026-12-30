@@ -1,3 +1,4 @@
+import { HomeLogo } from './HomeLogo';
 import { MediaImage } from './MediaImage';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -27,13 +28,7 @@ export const Navbar: React.FC<Props> = ({ bundle, solid = false }) => {
     <header className={`navbar-section ${solid ? 'navbar-solid' : ''} ${isSticky ? 'is-sticky' : ''}`}>
       <div className="container">
         <div className="d-flex align-items-center justify-content-between">
-          <Link to="/" className="d-flex align-items-center gap-2" onClick={() => setMobileOpen(false)}>
-            {logoSrc ? (
-              <MediaImage loading="eager" src={logoSrc} alt={bundle.company.shortName} style={{ height: '48px', width: 'auto', borderRadius: 0 }} />
-            ) : (
-              <span className="fw-bold fs-4 text-white">{bundle.company.shortName}</span>
-            )}
-          </Link>
+          <HomeLogo src={logoSrc} name={bundle.company.shortName} height={48} onClick={() => setMobileOpen(false)} />
 
           <nav className="desktop-nav d-flex align-items-center gap-1" aria-label="Main Navigation">
             {headerItems.map((item) => {

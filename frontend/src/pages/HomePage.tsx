@@ -40,7 +40,7 @@ export const HomePage: React.FC<{ bundle: SiteBundle; variant?: number }> = ({ b
             <div className="col-lg-6">
               <div className="main-banner-content">
                 <ul className="hero-social">
-                  {bundle.socialLinks.map((s) => (
+                  {bundle.socialLinks.filter(s => /^https?:\/\//i.test(s.url?.trim())).map((s) => (
                     <li key={s.id}>
                       <a href={s.url} target="_blank" rel="noreferrer" aria-label={s.platform}>
                         <i className={s.iconClass} />
@@ -98,7 +98,7 @@ export const HomePage: React.FC<{ bundle: SiteBundle; variant?: number }> = ({ b
       {hasSection('about') && <AboutSection bundle={bundle} section={sectionMap.get('about')} />}
       {hasSection('why_choose') && <WhyChooseSection section={sectionMap.get('why_choose')} />}
       {hasSection('why_trust') && <WhyChooseSection section={sectionMap.get('why_trust')} reverse />}
-      {hasSection('portfolio') && <PortfolioSection bundle={bundle} section={sectionMap.get('portfolio')} />}
+      {hasSection('portfolio') && <PortfolioSection home bundle={bundle} section={sectionMap.get('portfolio')} />}
       {hasSection('counters') && <CountersSection bundle={bundle} />}
       {hasSection('testimonials') && <TestimonialsSection bundle={bundle} section={sectionMap.get('testimonials')} />}
       {hasSection('team') && <TeamSection bundle={bundle} section={sectionMap.get('team')} />}

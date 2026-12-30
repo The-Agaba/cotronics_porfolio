@@ -16,15 +16,19 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-export const ContactFormBox: React.FC<{ sourcePage?: string }> = ({ sourcePage = 'contact' }) => {
+export const ContactFormBox: React.FC<{ sourcePage?: string; initialSubject?: string }> = ({ sourcePage = 'contact', initialSubject = '' }) => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
-    reset,
+    reset, resetField,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { subject: initialSubject } });
+
+  React.useEffect(() => {
+    resetField('subject', { defaultValue: initialSubject });
+  }, [initialSubject, resetField]);
 
   const onSubmit = async (values: FormValues) => {
     setSuccessMsg(null);

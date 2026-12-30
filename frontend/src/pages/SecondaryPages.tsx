@@ -1,4 +1,5 @@
 import { MediaImage } from '../components/MediaImage';
+import { useSearchParams } from 'react-router-dom';
 import React, { useState } from 'react';
 import { SiteBundle } from '../types/site';
 import { Navbar } from '../components/Navbar';
@@ -93,6 +94,11 @@ export const FaqPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
   );
 };
 
+function ContactInquiry() {
+  const [params] = useSearchParams();
+  return <ContactFormBox initialSubject={params.get('purpose') === 'collaboration' ? 'Collaboration request' : ''} />;
+}
+
 export const ContactPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => (
   <>
     <Navbar bundle={bundle} />
@@ -103,7 +109,7 @@ export const ContactPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => (
           <div className="col-lg-7">
             <h2 className="mb-3">Let&apos;s Build Something Together</h2>
             <p className="mb-4 d-none d-md-block">Design • Develop • Manufacture • Integrate</p>
-            <ContactFormBox sourcePage="contact" />
+            <div id="inquiry" style={{scrollMarginTop: 100}}><ContactInquiry /></div>
           </div>
           <div className="col-lg-5 d-flex flex-column gap-3">
             <div className="p-4 bg-grey rounded">
@@ -128,7 +134,7 @@ export const ContactPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => (
 
 export { ComingSoonPage } from '../components/Launch';
 
-export const LegalPage: React.FC<{ bundle: SiteBundle; docType: 'PRIVACY_POLICY' | 'TERMS_CONDITIONS' }> = ({ bundle, docType }) => {
+export const LegalPage: React.FC<{ bundle: SiteBundle; docType: 'PRIVACY_POLICY' | 'TERMS_CONDITIONS' | 'COOKIE_POLICY' | 'DISCLAIMER' }> = ({ bundle, docType }) => {
   const doc = bundle.legal?.[docType];
   return (
     <>

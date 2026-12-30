@@ -166,14 +166,12 @@ export const WhyChooseSection: React.FC<{ section?: PageSection; reverse?: boole
   );
 };
 
-export const PortfolioSection: React.FC<{ bundle: SiteBundle; section?: PageSection }> = ({ bundle, section }) => {
+export const PortfolioSection: React.FC<{ bundle: SiteBundle; section?: PageSection; home?: boolean }> = ({ bundle, section, home }) => {
   const [selectedCat, setSelectedCat] = useState<number | 'ALL'>('ALL');
   if (!bundle.portfolio.length) return null;
 
-  const filtered =
-    selectedCat === 'ALL'
-      ? bundle.portfolio
-      : bundle.portfolio.filter((p) => p.categoryId === selectedCat);
+  const projects = home ? bundle.portfolio.slice(0, 6) : bundle.portfolio;
+  const filtered = selectedCat === 'ALL' ? projects : projects.filter(p => p.categoryId === selectedCat);
 
   return (
     <section className="section-padding portfolio-section">
@@ -189,7 +187,7 @@ export const PortfolioSection: React.FC<{ bundle: SiteBundle; section?: PageSect
               All
             </button>
           </li>
-          {bundle.portfolioCategories.map((cat) => (
+          {bundle.portfolioCategories.filter(cat => projects.some(p => p.categoryId === cat.id)).map((cat) => (
             <li key={cat.id}>
               <button
                 type="button"
@@ -223,6 +221,7 @@ export const PortfolioSection: React.FC<{ bundle: SiteBundle; section?: PageSect
             </div>
           ))}
         </div>
+        {home && <div className="d-flex justify-content-end mt-3"><RippleButton to="/portfolio">View More Projects</RippleButton></div>}
       </div>
     </section>
   );
@@ -291,9 +290,8 @@ export const TeamSection: React.FC<{ bundle: SiteBundle; section?: PageSection }
                   <div className="team-social-icon">
                     {(() => {
                       const memberLinks = parseJson<Record<string, string>>(m.socialJson, {});
-                      const companyWhatsapp = bundle.contact.whatsappNumber ? `https://wa.me/${bundle.contact.whatsappNumber.replace(/\D/g, '')}` : '';
-                      return Object.entries({ ...memberLinks, whatsapp: memberLinks.whatsapp || companyWhatsapp })
-                        .filter(([, url]) => Boolean(url && url !== '#'))
+                      return Object.entries(memberLinks)
+                        .filter(([, url]) => /^https?:\/\//i.test(url?.trim()))
                         .map(([platform, url]) => {
                         const icons: Record<string, string> = {
                           linkedin: 'bi bi-linkedin',
@@ -338,7 +336,7 @@ export const BlogSection: React.FC<{ bundle: SiteBundle; section?: PageSection }
             <div key={post.id} className="col-lg-4 col-md-6 mb-4">
               <div className="single-blog-item">
                 <BlogImage
-                  imageUrl={post.coverMediaUrl || '/api/public/media/seed/placeholders/placeholder-blog-1.svg'}
+                  imageUrl={post.coverMediaUrl || '/api/public/media/seed/hero-globe.png'}
                   alt={post.title}
                   href={blogPostHref(post.slug)}
                 />
