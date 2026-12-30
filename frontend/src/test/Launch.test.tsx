@@ -24,13 +24,28 @@ beforeEach(()=>{
   });
 });
 afterEach(()=>{vi.unstubAllGlobals();});
-it('saves a reminder on a browser without native notifications and offers no unavailable email action',()=>{
-  vi.stubGlobal('Notification',undefined);
+it('asks for an email and joins the newsletter only after confirmation',async ()=>{
+  const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({message:'You’re subscribed.'})));
+  vi.stubGlobal('fetch',fetch);
+  HTMLDialogElement.prototype.showModal = function(){ this.setAttribute('open',''); };
+  HTMLDialogElement.prototype.close = function(){ this.removeAttribute('open'); };
   renderPage(3600);
-  fireEvent.click(screen.getByRole('button',{name:/remind me/i}));
+  fireEvent.click(screen.getByRole('button',{name:'Notify me'}));
+  expect(fetch).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByRole('textbox'),{target:{value:'test@example.org'}});
+  fireEvent.click(screen.getByRole('button',{name:'Confirm subscription'}));
+  expect(await screen.findByText('You’re subscribed.')).toBeInTheDocument();
+  expect(fetch.mock.calls[0][0]).toBe('/api/public/launch/notify');
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({campaign:'a',email:'test@example.org',consent:true});
   expect(localStorage.getItem('cotronics-launch')).toBe('a');
-  expect(screen.getByRole('button',{name:/saved/i})).toBeDisabled();
   expect(screen.queryByRole('textbox')).toBeNull();
+});
+it('shows an empty state instead of stale launch news after 30 days',()=>{
+  localStorage.setItem('cotronics-launch','a');
+  renderPage(-31*86400);
+  expect(screen.getByText('No new launches scheduled')).toBeInTheDocument();
+  expect(screen.queryByText(/It’s here!/)).toBeNull();
+  expect(screen.queryByText('Prototype demo')).toBeNull();
 });
 it('displays a due reminder once and replaces the clock with two sprays',async ()=>{
   const notification=vi.fn();

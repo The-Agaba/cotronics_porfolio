@@ -16,6 +16,7 @@ export interface Launch {
 }
 
 const reminderKey = 'cotronics-launch';
+export const launchLifetime = 30 * 86400;
 function readReminder() {
   try { return localStorage.getItem(reminderKey); } catch { return null; }
 }
@@ -42,7 +43,7 @@ function useRemaining(launch?: Launch, syncedAt = 0) {
     }, 1000);
     return () => clearInterval(timer);
   }, [launch, deadline]);
-  return Math.max(0, Math.ceil((deadline - now) / 1000));
+  return Math.ceil((deadline - now) / 1000);
 }
 
 export function LaunchReminder() {
@@ -62,7 +63,7 @@ export function LaunchReminder() {
   useEffect(() => {
     if (!campaign || !data) return;
     if (campaign === data.campaign && left > 0) return;
-    if (campaign === data.campaign) {
+    if (campaign === data.campaign && left > -launchLifetime) {
       setMessage(data.heading);
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try { new Notification('It’s here!', { body: data.heading, tag: campaign }); } catch { /* In-page alert stays visible. */ }
@@ -95,42 +96,42 @@ export function ComingSoonPage({bundle}: {bundle: SiteBundle}) {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [saved, setSaved] = useState(readReminder);
-  useEffect(() => { setMessage(''); }, [data?.campaign]);
-
-  async function remind() {
-    if (!data) return;
-    try {
-      localStorage.setItem(reminderKey, data.campaign);
-      window.dispatchEvent(new Event('launch-reminder'));
-      setSaved(data.campaign);
-      setMessage('Your reminder will appear on this browser when the site is open or when you return.');
-    } catch { setMessage('Allow storage in this browser to save your reminder.'); return; }
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      try { await Notification.requestPermission(); } catch { /* In-page alerts work independently. */ }
-    }
-  }
+  const [error, setError] = useState('');
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  useEffect(() => { setMessage(''); dialog.current?.close(); }, [data?.campaign]);
+  const expired = remaining <= -launchLifetime;
 
   async function subscribe(event: React.FormEvent) {
     event.preventDefault();
     if (!data || busy) return;
     setBusy(true);
+    setError('');
     try {
       const reply = await apiFetch<{message:string}>('/api/public/launch/notify', {
-        method: 'POST', body: JSON.stringify({ email, campaign: data.campaign }),
+        method: 'POST', body: JSON.stringify({ email:email.trim(), campaign: data.campaign, consent:true }),
       });
       setMessage(reply.message);
       setEmail('');
-    } catch (e) { setMessage((e as Error).message); } finally { setBusy(false); }
+      dialog.current?.close();
+      try {
+        localStorage.setItem(reminderKey, data.campaign);
+        window.dispatchEvent(new Event('launch-reminder'));
+      } catch { /* Email enrollment is independent of local storage. */ }
+    } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
 
   return <main className="launch-screen">
     <div>
       <Link to="/"><img src={bundle.branding.logoLightUrl} alt="CO-TRONICS home" height="60" /></Link>
       {!data && (isError ? <p role="alert">Launch details are unavailable. <button className="btn btn-light" onClick={() => refetch()}>Try again</button></p> : <p>Loading launch details…</p>)}
-      {data && <>
+      {data && expired && <div className="launch-head">
+        <span>Coming soon</span><h1>No new launches scheduled</h1>
+        <p>Check back for our next release or explore our latest projects.</p>
+        <Link className="btn btn-light mt-2" to="/portfolio">Explore our work</Link>
+      </div>}
+      {data && !expired && <>
         <div className="launch-head" aria-live="polite">
-          {remaining === 0 ? <><Confetti /><strong>It’s here!</strong></> : <span>Coming soon</span>}
+          {remaining <= 0 ? <><Confetti /><strong>It’s here!</strong></> : <span>Coming soon</span>}
           <h1>{data.heading}</h1>
         </div>
         <p>{data.description || bundle.company.tagline}</p>
@@ -140,14 +141,23 @@ export function ComingSoonPage({bundle}: {bundle: SiteBundle}) {
               <div key={i}><b>{String(v).padStart(2,'0')}</b>{['Days','Hours','Minutes','Seconds'][i]}</div>)}
           </div>
           <time dateTime={data.arrivesAt}>{new Date(data.arrivesAt).toLocaleString(undefined, {dateStyle:'long',timeStyle:'short'})}</time>
-          {data.mailEnabled && <form className="signup-form d-flex gap-2 mt-3" onSubmit={subscribe}>
-            <input type="email" maxLength={160} required autoComplete="email" className="form-control" aria-label="Email address" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)}/>
-            <button className="btn btn-danger text-nowrap" disabled={busy}>Email me at launch</button>
-          </form>}
-          <button className="btn btn-outline-light mt-3 d-block mx-auto" disabled={saved === data.campaign} onClick={remind}>
-            <i className="bi bi-bell me-2" />{saved === data.campaign ? 'Reminder saved' : 'Remind me in this browser'}
+          <button className="btn btn-light mt-4 px-4 py-2 fw-bold" onClick={() => {setError(''); dialog.current?.showModal();}}>
+            <i aria-hidden="true" className="bi bi-bell me-2" />Notify me
           </button>
-          <small role="status" className="d-block mt-2">{message || 'Browser reminders work while this site is open or on your next visit.'}</small>
+          <small role="status" className="d-block mt-2">{message}</small>
+          <dialog ref={dialog} className="newsletter-signup" aria-labelledby="signup-title">
+            <form onSubmit={subscribe}>
+              <button type="button" className="btn-close float-end" aria-label="Close" onClick={()=>dialog.current?.close()} />
+              <i aria-hidden="true" className="bi bi-envelope-paper fs-3 text-danger"/>
+              <h2 id="signup-title" className="h4 mt-2">Get the launch email</h2>
+              <p>Join the CO-TRONICS newsletter for <strong>{data.heading}</strong>, new articles and company updates. Unsubscribe anytime.</p>
+              <label className="w-100 fw-semibold">Email address
+                <input type="email" maxLength={160} required autoComplete="email" className="form-control mt-2" placeholder="you@example.com" value={email} onChange={e=>setEmail(e.target.value)}/>
+              </label>
+              {error && <p role="alert" className="text-danger mt-2">{error}</p>}
+              <button className="btn btn-danger w-100 mt-3 py-2" disabled={busy}>{busy ? 'Subscribing…' : 'Confirm subscription'}</button>
+            </form>
+          </dialog>
         </> : <Link className="btn btn-light mt-3" to="/portfolio">Explore our work</Link>}
       </>}
       <Link className="d-block text-white mt-4" to="/">Back to home</Link>

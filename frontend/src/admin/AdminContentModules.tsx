@@ -25,6 +25,7 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
   const qc = useQueryClient();
   const portfolio = endpoint.endsWith('/portfolio');
   const [saving, setSaving] = useState(false);
+  const [publish, setPublish] = useState(false);
   const openEditor = (item: Record<string, any>) => {
     setEditing({ ...item });
     requestAnimationFrame(() => document.getElementById('content-editor')?.scrollIntoView({ block: 'start' }));
@@ -54,8 +55,8 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
     }
   };
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async () => {
+    setPublish(false);
     if (!editing || saving) return;
     if (endpoint.endsWith('/team')) {
       const links = parseSocialLinks(editing.socialJson ?? '{}');
@@ -120,7 +121,11 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
       </div>
 
       {editing && (
-        <form id="content-editor" onSubmit={save} className="card border-0 shadow-sm p-4 mb-4">
+        <form id="content-editor" onSubmit={e=>{
+          e.preventDefault();
+          if(endpoint.endsWith('/blog') && editing.status==='PUBLISHED' && !editing.publishedAt) setPublish(true);
+          else void save();
+        }} className="card border-0 shadow-sm p-4 mb-4">
           <h3 className="h5 mb-3">{editing.id ? 'Edit Item' : 'Create Item'}</h3>
           <fieldset disabled={saving}>
             {portfolio && <PortfolioFields value={editing} onChange={setEditing} media={mediaItems} />}
@@ -193,6 +198,9 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
         </div>
       </div>
       <AdminToast message={feedback?.message || null} tone={feedback?.tone} onClose={() => setFeedback(null)} />
+      <AdminConfirmDialog open={publish} title="Publish and notify subscribers?"
+        message="This article will appear on the public website. Its title, summary and link will be queued for active newsletter subscribers."
+        confirmLabel="Publish" onCancel={()=>setPublish(false)} onConfirm={save}/>
       <AdminConfirmDialog
         open={pendingDelete != null}
         title="Delete this content?"

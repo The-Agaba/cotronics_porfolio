@@ -1,4 +1,5 @@
 import { AdminLaunchPage } from './AdminLaunchPage';
+import { AdminNewsletterPage } from './AdminNewsletterPage';
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminLoginPage } from './AdminLoginPage';
@@ -120,13 +121,12 @@ export default function AdminRoutes() {
             <AdminGenericCrudPage
               title="Blog Posts"
               endpoint="/api/admin/content/blog"
-              defaultItem={{ status: 'PUBLISHED', authorName: 'CO-TRONICS Team', tagsJson: '[]' }}
+              defaultItem={{ status: 'DRAFT', authorName: 'CO-TRONICS Team', tagsJson: '[]' }}
               fields={[
-                { key: 'title', label: 'Title' },
-                { key: 'slug', label: 'Slug' },
+                { key: 'title', label: 'Title', required: true },
                 { key: 'authorName', label: 'Author' },
                 { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'] },
-                { key: 'excerpt', label: 'Excerpt', type: 'textarea' },
+                { key: 'excerpt', label: 'Summary for the website and newsletter', type: 'textarea' },
                 { key: 'contentHtml', label: 'Content (HTML)', type: 'textarea' },
                 { key: 'coverMediaId', label: 'Blog Cover Image', type: 'media' },
               ]}
@@ -135,6 +135,7 @@ export default function AdminRoutes() {
         />
         <Route path="launch" element={<AdminRoleGate roles={['SUPER_ADMIN','EDITOR']}><AdminLaunchPage /></AdminRoleGate>} />
         <Route path="inbox" element={<AdminInboxPage />} />
+        <Route path="newsletter" element={<AdminRoleGate roles={['SUPER_ADMIN','EDITOR']}><AdminNewsletterPage /></AdminRoleGate>} />
         <Route path="media" element={<AdminMediaPage />} />
         <Route path="settings" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminSettingsUsersPage /></AdminRoleGate>} />
       </Route>

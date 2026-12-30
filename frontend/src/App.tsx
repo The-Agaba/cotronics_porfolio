@@ -1,5 +1,6 @@
 import { ProblemNotice, Recovery, RetryPage } from './components/Recovery';
 import { LaunchReminder } from './components/Launch';
+import { UnsubscribePage } from './pages/UnsubscribePage';
 import React from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -95,6 +96,7 @@ export const App: React.FC = () => (
     <BrowserRouter>
       <ScrollToRouteTarget />
       <Routes>
+        <Route path="/unsubscribe" element={<UnsubscribePage />} />
         <Route path="/admin/*" element={
           <React.Suspense fallback={<Preloader pending />}>
             <AdminRoutes />
