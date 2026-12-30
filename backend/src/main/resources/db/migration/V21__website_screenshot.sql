@@ -1,0 +1,1 @@
+ALTER TABLE portfolio_items ADD COLUMN use_screenshot BOOLEAN NOT NULL DEFAULT FALSE;

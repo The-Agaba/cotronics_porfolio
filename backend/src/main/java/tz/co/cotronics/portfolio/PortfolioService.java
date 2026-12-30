@@ -44,13 +44,16 @@ public class PortfolioService {
         item.setFullDescription(sanitizer.sanitize(item.getFullDescription()));
         if ("PRODUCT".equals(item.getProjectType())) {
             if (item.getMediaId() == null) throw new IllegalArgumentException("Choose a product image.");
+            item.setUseScreenshot(false);
             item.setLiveUrl(null);
             item.setPreviewImageUrl(null);
         } else if ("WEBSITE".equals(item.getProjectType())) {
             URI link = WebsitePreview.website(item.getLiveUrl());
             item.setLiveUrl(link.toString());
-            String preview = previews.image(link);
-            if (preview == null && current != null && item.getLiveUrl().equals(current.getLiveUrl())) {
+            if (item.isUseScreenshot() && item.getMediaId()==null)
+                throw new IllegalArgumentException("Choose a landing page screenshot from the media library.");
+            String preview = item.isUseScreenshot() ? null : previews.image(link);
+            if (!item.isUseScreenshot() && preview == null && current != null && item.getLiveUrl().equals(current.getLiveUrl())) {
                 preview = current.getPreviewImageUrl();
             }
             item.setPreviewImageUrl(preview);

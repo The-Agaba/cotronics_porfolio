@@ -87,6 +87,17 @@ public class AdminContentController {
     @PostMapping("/services")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
     public ServiceItem saveService(@RequestBody ServiceItem req) {
+        if (req.getTitle()==null || req.getTitle().isBlank()) throw new IllegalArgumentException("Enter a service title.");
+        if (req.getId()!=null) {
+            req.setSlug(serviceRepo.findById(req.getId()).orElseThrow(() -> new ResourceNotFoundException("Service not found")).getSlug());
+        } else {
+            String base = req.getTitle().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+","-").replaceAll("^-|-$","");
+            if (base.isEmpty()) base="service";
+            base=base.substring(0,Math.min(base.length(),125));
+            String slug=base;
+            for (int n=2;serviceRepo.existsBySlug(slug);n++) slug=base+"-"+n;
+            req.setSlug(slug);
+        }
         req.setFullDescription(sanitizer.sanitize(req.getFullDescription()));
         ServiceItem saved = serviceRepo.save(req);
         auditService.log("SAVE", "ServiceItem", String.valueOf(saved.getId()), "{}");
@@ -315,7 +326,9 @@ public class AdminContentController {
         if (existing == null && blogPostRepo.existsBySlug(slug)) throw new IllegalArgumentException("This article address is already in use.");
         req.setSlug(slug);
         req.setDeletedAt(null);
-        req.setPublishedAt(existing == null ? null : existing.getPublishedAt());
+        if (req.getPublishedAt() == null && existing != null) req.setPublishedAt(existing.getPublishedAt());
+        if (req.getPublishedAt() != null && req.getPublishedAt().isAfter(Instant.now()))
+            throw new IllegalArgumentException("Choose a publication time no later than now.");
         req.setContentHtml(sanitizer.sanitize(req.getContentHtml()));
         if ("PUBLISHED".equals(req.getStatus()) && req.getCoverMediaId() == null) {
             throw new IllegalArgumentException("Published blog posts require a cover image");

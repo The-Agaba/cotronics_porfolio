@@ -46,7 +46,9 @@ export function PortfolioFields({ value, onChange, media }: Props) {
           <input type="url" inputMode="url" id="project-url" required maxLength={500} className="form-control"
             placeholder="https://example.com" value={value.liveUrl || ''} autoCapitalize="off" spellCheck={false}
             onChange={e => onChange({ ...value, liveUrl: e.target.value, previewImageUrl: null })} />
-          <small>Saving looks up the site's sharing image. Choose a backup cover in case it is unavailable.</small>
+          <small>The site’s sharing image is fetched on save. If it is missing or shows the wrong content, choose your own landing page screenshot.</small>
+          <label className="d-block mt-2"><input type="checkbox" className="form-check-input me-2" checked={!!value.useScreenshot}
+            onChange={e=>onChange({...value,useScreenshot:e.target.checked})}/>Use my screenshot as the website preview</label>
         </div>
       )}
       <div className="row g-3">
@@ -59,10 +61,10 @@ export function PortfolioFields({ value, onChange, media }: Props) {
           </select>
         </div>
         <div className="col-md-6">
-          <label className="form-label" htmlFor="project-cover">{website ? 'Backup cover (optional)' : 'Product image *'}</label>
+          <label className="form-label" htmlFor="project-cover">{website ? value.useScreenshot ? 'Landing page screenshot *' : 'Backup cover (optional)' : 'Product image *'}</label>
           {media.length >= 100 && <input type="search" className="form-control mb-2" placeholder="Search all images"
             aria-label="Search all images" value={query} onChange={e => setQuery(e.target.value)} />}
-          <select id="project-cover" required={!website} className="form-select" value={value.mediaId || ''}
+          <select id="project-cover" required={!website||!!value.useScreenshot} className="form-select" value={value.mediaId || ''}
             onChange={e => onChange({ ...value, mediaId: Number(e.target.value) || null })}>
             <option value="">{website ? 'No backup cover' : 'Choose from media library'}</option>
             {value.mediaId && !options.some(m => m.id === value.mediaId) &&
@@ -70,7 +72,7 @@ export function PortfolioFields({ value, onChange, media }: Props) {
             {options.map(m => <option key={m.id} value={m.id}>{m.originalFilename}</option>)}
           </select>
           {(selected || (website && value.previewImageUrl)) &&
-            <FramedImage src={website ? value.previewImageUrl : selected?.publicUrl}
+            <FramedImage src={website && !value.useScreenshot ? value.previewImageUrl : selected?.publicUrl}
               fallback={selected?.publicUrl} alt="Preview of project cover" preserveImage />}
         </div>
       </div>

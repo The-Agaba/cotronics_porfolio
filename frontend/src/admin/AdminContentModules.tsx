@@ -9,7 +9,7 @@ import { AdminConfirmDialog, AdminToast } from './AdminFeedback';
 interface FieldDef {
   key: string;
   label: string;
-  type?: 'text' | 'url' | 'textarea' | 'number' | 'select' | 'media' | 'social';
+  type?: 'icon' | 'datetime-local' | 'date' | 'text' | 'url' | 'textarea' | 'number' | 'select' | 'media' | 'social';
   options?: string[];
   required?: boolean;
 }
@@ -26,10 +26,24 @@ interface CrudProps {
 export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fields, paginated = true, defaultItem = {}, children }) => {
   const qc = useQueryClient();
   const portfolio = endpoint.endsWith('/portfolio');
+  const {data: categories=[]} = useQuery({
+    queryKey:['blog-categories'],enabled:endpoint.endsWith('/blog'),
+    queryFn:()=>apiFetch<{id:number;name:string}[]>('/api/admin/content/blog-categories'),
+  });
   const [saving, setSaving] = useState(false);
   const [publish, setPublish] = useState(false);
   const openEditor = (item: Record<string, any>) => {
-    setEditing({ ...item });
+    const draft = {...item};
+    if (portfolio && item.completedDate && !/^\d{4}-\d{2}-\d{2}$/.test(item.completedDate)) {
+      draft.progress = item.completedDate;
+      draft.completedDate = '';
+    }
+    if (item.publishedAt) {
+      const d = new Date(item.publishedAt);
+      draft.publishedAt = new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+      draft.originalDate = item.publishedAt;
+    }
+    setEditing(draft);
     requestAnimationFrame(() => document.getElementById('content-editor')?.scrollIntoView({ block: 'start' }));
   };
   const [editing, setEditing] = useState<Record<string, any> | null>(null);
@@ -73,13 +87,19 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
     }
     try {
       setSaving(true);
-      const payload = portfolio && editing.projectType === 'PRODUCT' ? { ...editing, liveUrl: null } : editing;
+      const {originalDate, progress, ...payload} = editing;
+      if (portfolio && !payload.completedDate) payload.completedDate = progress || 'Ongoing';
+      if (portfolio && editing.projectType === 'PRODUCT') payload.liveUrl = null;
+      if (endpoint.endsWith('/blog')) {
+        const date = editing.publishedAt && new Date(editing.publishedAt);
+        payload.publishedAt = date ? (originalDate && Math.abs(Date.parse(originalDate)-date.getTime())<60000 ? originalDate : date.toISOString()) : null;
+      }
       const saved = await apiFetch<any>(endpoint, { method: 'POST', body: JSON.stringify(payload) });
       if (portfolio) qc.invalidateQueries({ queryKey: ['portfolio'] });
       qc.invalidateQueries({ queryKey: ['admin-crud', endpoint] });
       qc.invalidateQueries({ queryKey: ['site-bundle'] });
       setEditing(null);
-      const noPreview = portfolio && saved?.projectType === 'WEBSITE' && !saved.previewImageUrl;
+      const noPreview = portfolio && saved?.projectType === 'WEBSITE' && !saved.useScreenshot && !saved.previewImageUrl;
       const message = noPreview
         ? `Website saved. No sharing image found. Using ${saved.mediaId ? 'your cover' : 'the placeholder'}.`
         : `${title} saved successfully.`;
@@ -106,7 +126,7 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
   };
 
   const tableFields = portfolio
-    ? [{ key: 'title', label: 'Project' }, { key: 'projectType', label: 'Type' }, { key: 'status', label: 'Status' }]
+    ? [{ key: 'title', label: 'Project' }, { key:'sortOrder', label:'Order' }, { key: 'projectType', label: 'Type' }, { key: 'status', label: 'Status' }]
     : fields.filter((field) => !['slug', 'iconClass', 'photoId'].includes(field.key)).slice(0, 3);
 
   return (
@@ -126,17 +146,32 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
       {editing && (
         <form id="content-editor" onSubmit={e=>{
           e.preventDefault();
-          if(endpoint.endsWith('/blog') && editing.status==='PUBLISHED' && !editing.publishedAt) setPublish(true);
+          if(endpoint.endsWith('/blog') && editing.status==='PUBLISHED' && !editing.originalDate) setPublish(true);
           else void save();
         }} className="card border-0 shadow-sm p-4 mb-4">
           <h3 className="h5 mb-3">{editing.id ? 'Edit Item' : 'Create Item'}</h3>
           <fieldset disabled={saving}>
+            {endpoint.endsWith('/blog') && <label className="w-100 mb-3">Category
+              <select className="form-select" value={editing.categoryId||''} onChange={e=>setEditing({...editing,categoryId:Number(e.target.value)||null})}>
+                <option value="">General</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>}
             {portfolio && <PortfolioFields value={editing} onChange={setEditing} media={mediaItems} />}
             <div className="row g-3">
               {fields.map((f) => (
                 <div key={f.key} className={f.type === 'textarea' ? 'col-12' : 'col-md-6'}>
                   <label htmlFor={f.key} className="form-label small fw-bold">{f.label}{f.required && " *"}</label>
-                  {f.type === 'textarea' ? (
+                  {f.key === 'completedDate' && !editing.completedDate && <select className="form-select mb-2" aria-label="Project progress" value={editing.progress||'Ongoing'} onChange={e=>setEditing({...editing,progress:e.target.value})}>
+                    {Array.from(new Set(['Ongoing','In Development','Prototype','Completed',editing.progress])).filter(Boolean).map(p=><option key={p}>{p}</option>)}
+                  </select>}
+                  {f.type === 'icon' ? (
+                    <div className="input-group">
+                      <span className="input-group-text"><i className={'bi '+editing.iconClass} /></span>
+                      <select id={f.key} className="form-select" value={editing.iconClass} onChange={e=>setEditing({...editing,iconClass:e.target.value})}>
+                        {Object.entries({'bi-cpu':'Processor','bi-box-seam':'3D design','bi-code-slash':'Software','bi-motherboard':'Electronics','bi-shield-check':'Security','bi-mortarboard':'Education','bi-router':'Networking','bi-gear':'Engineering'}).map(([value,label])=><option value={value} key={value}>{label}</option>)}
+                      </select>
+                    </div>
+                  ) : f.type === 'textarea' ? (
                     <textarea id={f.key} required={f.required} rows={3} className="form-control" value={editing[f.key] ?? ''} onChange={(e) => setEditing({ ...editing, [f.key]: e.target.value })} />
                   ) : f.type === 'media' ? (
                     <>

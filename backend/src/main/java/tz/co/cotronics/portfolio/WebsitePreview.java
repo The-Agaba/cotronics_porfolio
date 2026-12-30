@@ -132,18 +132,18 @@ public class WebsitePreview {
             public void text(String text) {}
             public void closeTag(String name) {}
             public void openTag(String name, List<String> attrs) {
-                if (!"meta".equals(name)) return;
+                if (!"meta".equals(name) && !"link".equals(name)) return;
                 String key = "", value = "";
                 for (int i = 0; i + 1 < attrs.size(); i += 2) {
                     switch (attrs.get(i)) {
-                        case "property", "name" -> key = attrs.get(i + 1).toLowerCase(Locale.ROOT);
-                        case "content" -> value = attrs.get(i + 1).trim();
+                        case "property", "name", "rel" -> key = attrs.get(i + 1).toLowerCase(Locale.ROOT);
+                        case "content", "href" -> value = attrs.get(i + 1).trim();
                     }
                 }
                 if (!value.isEmpty() && value.length() <= 2048) hints.putIfAbsent(key, value);
             }
         });
-        for (String key : List.of("og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src")) {
+        for (String key : List.of("og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src", "image_src")) {
             if (!hints.containsKey(key)) continue;
             try {
                 URI url = publicLink(page.resolve(hints.get(key)));

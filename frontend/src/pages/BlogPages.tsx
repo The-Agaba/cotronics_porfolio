@@ -31,7 +31,7 @@ export const BlogPage: React.FC<{ bundle: SiteBundle; withSidebar?: boolean }> =
                   <div key={post.id} className={withSidebar ? 'col-md-6 mb-4' : 'col-lg-4 col-md-6 mb-4'}>
                     <div className="single-blog-item">
                       <BlogImage
-                        imageUrl={post.coverMediaUrl || '/api/public/media/seed/placeholders/placeholder-blog-1.svg'}
+                        imageUrl={post.coverMediaUrl || '/api/public/media/seed/hero-globe.png'}
                         alt={post.title}
                         href={blogPostHref(post.slug)}
                       />
@@ -168,7 +168,7 @@ export const BlogDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => 
               <div className="col-lg-9">
                 <article className="blog-detail-card">
                   <BlogImage detail
-                    imageUrl={post.coverMediaUrl || '/api/public/media/seed/placeholders/placeholder-blog-1.svg'}
+                    imageUrl={post.coverMediaUrl || '/api/public/media/seed/hero-globe.png'}
                     alt={post.title}
                     href={blogPostHref(post.slug)}
                   />

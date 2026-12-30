@@ -170,6 +170,7 @@ public class PublicController {
             .map(s -> mapService(s, mediaUrls)).toList());
         result.put("portfolioCategories", portfolioCatRepo.findAllByOrderBySortOrderAsc());
         result.put("portfolio", portfolioRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED").stream()
+            .sorted(java.util.Comparator.comparingInt(PortfolioItem::getSortOrder).thenComparing(PortfolioItem::getId))
             .map(p -> mapPortfolio(p, mediaUrls)).toList());
         result.put("pricing", pricingRepo.findByDeletedAtIsNullAndStatusOrderBySortOrderAsc("PUBLISHED"));
         result.put("pricingNote", sectionRepo.findByPageSlugAndSectionKey("pricing", "package_note")
@@ -484,7 +485,7 @@ public class PublicController {
         boolean website = "WEBSITE".equals(p.getProjectType());
         m.put("projectType", p.getProjectType());
         m.put("liveUrl", website ? p.getLiveUrl() : null);
-        m.put("previewImageUrl", website ? p.getPreviewImageUrl() : null);
+        m.put("previewImageUrl", website ? (p.isUseScreenshot() ? mediaUrls.get(p.getMediaId()) : p.getPreviewImageUrl()) : null);
         m.put("mediaUrl", mediaUrls.getOrDefault(p.getMediaId(), ""));
         m.put("sortOrder", p.getSortOrder());
         return m;

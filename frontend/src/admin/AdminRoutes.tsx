@@ -1,3 +1,5 @@
+import { Logs } from './IssueList';
+import { Account } from './Account';
 import { AdminLaunchPage } from './AdminLaunchPage';
 import { AdminFaqPage } from './AdminFaqPage';
 import { AdminPricingNote } from './AdminPricingNote';
@@ -22,6 +24,8 @@ export default function AdminRoutes() {
       <Route path="/" element={<AdminLayout />}>
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboardPage />} />
+        <Route path="account" element={<Account />} />
+        <Route path="logs" element={<AdminRoleGate roles={['SUPER_ADMIN']}><Logs /></AdminRoleGate>} />
         <Route path="company" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminCompanyBrandingPage /></AdminRoleGate>} />
         <Route path="contact" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminContactSocialPage /></AdminRoleGate>} />
         <Route path="navigation" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminNavigationSectionsPage /></AdminRoleGate>} />
@@ -34,12 +38,11 @@ export default function AdminRoutes() {
               defaultItem={{ status: 'PUBLISHED', sortOrder: 1, iconClass: 'bi-cpu', featuresJson: '[]' }}
               fields={[
                 { key: 'title', label: 'Title' },
-                { key: 'slug', label: 'Slug' },
-                { key: 'iconClass', label: 'Bootstrap Icon Class' },
+                { key: 'iconClass', label: 'Service icon', type: 'icon' },
                 { key: 'sortOrder', label: 'Order', type: 'number' },
                 { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'] },
                 { key: 'shortDescription', label: 'Short Description', type: 'textarea' },
-                { key: 'fullDescription', label: 'Full Description (HTML)', type: 'textarea' },
+                { key: 'fullDescription', label: 'Full description', type: 'textarea' },
                 { key: 'mediaId', label: 'Cover Image', type: 'media' },
               ]}
             />
@@ -51,12 +54,13 @@ export default function AdminRoutes() {
             <AdminGenericCrudPage
               title="Portfolio & Products"
               endpoint="/api/admin/content/portfolio"
-              defaultItem={{ status: 'PUBLISHED', sortOrder: 1, projectType: 'PRODUCT' }}
+              defaultItem={{ status: 'PUBLISHED', sortOrder: 100, projectType: 'PRODUCT' }}
               fields={[
                 { key: 'title', label: 'Project title', required: true },
                 { key: 'clientName', label: 'Client or product name' },
                 { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'] },
-                { key: 'completedDate', label: 'Date or progress' },
+                { key: 'sortOrder', label: 'Homepage order (first six published projects appear, lowest number first)', type: 'number', required: true },
+                { key: 'completedDate', label: 'Completion date (optional)', type: 'date' },
                 { key: 'summary', label: 'Short description', type: 'textarea', required: true },
                 { key: 'fullDescription', label: 'Full description', type: 'textarea' },
               ]}
@@ -131,6 +135,7 @@ export default function AdminRoutes() {
               fields={[
                 { key: 'title', label: 'Title', required: true },
                 { key: 'authorName', label: 'Author' },
+                { key: 'publishedAt', label: 'Publication date and time (leave empty for now)', type:'datetime-local' },
                 { key: 'status', label: 'Status', type: 'select', options: ['PUBLISHED', 'DRAFT'] },
                 { key: 'excerpt', label: 'Summary for the website and newsletter', type: 'textarea' },
                 { key: 'contentHtml', label: 'Article text (basic formatting optional)', type: 'textarea' },

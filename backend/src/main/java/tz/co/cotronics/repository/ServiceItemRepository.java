@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ServiceItemRepository extends JpaRepository<ServiceItem, Long> {
+    boolean existsBySlug(String slug);
     List<ServiceItem> findByDeletedAtIsNullAndStatusOrderBySortOrderAsc(String status);
     Page<ServiceItem> findByDeletedAtIsNullAndTitleContainingIgnoreCaseOrderBySortOrderAsc(String q, Pageable pageable);
     Page<ServiceItem> findByDeletedAtIsNullOrderBySortOrderAsc(Pageable pageable);

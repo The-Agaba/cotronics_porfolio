@@ -26,6 +26,10 @@ public class PortfolioItem extends BaseTimestampEntity {
     @Column(nullable = false) private String status = "PUBLISHED";
     @Column(name = "deleted_at") private Instant deletedAt;
 
+    @Column(name="use_screenshot", nullable=false) private boolean useScreenshot;
+    public boolean isUseScreenshot() { return useScreenshot; }
+    public void setUseScreenshot(boolean value) { useScreenshot=value; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getTitle() { return title; }

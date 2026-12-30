@@ -41,6 +41,7 @@ export const PortfolioDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }
           {item && (
             <>
               <PortfolioPreview detail item={item} className="portfolio-detail-preview mb-4" />
+              {websiteLink(item) && <a className="default-btn mb-3" target="_blank" rel="noopener noreferrer" href={websiteLink(item)!.href}>Visit Website <i className="bi bi-box-arrow-up-right" /></a>}
               {!websiteLink(item) && <p className="lead">{item.summary}</p>}
               <div dangerouslySetInnerHTML={{ __html: item.fullDescription }} />
               <div className="row g-3 mt-4 p-4 bg-grey rounded">

@@ -13,6 +13,8 @@ export interface AdminUserSession {
 
 const NAV_LINKS: Array<{ to: string; label: string; icon: string; roles: AdminUserSession['role'][] }> = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: 'bi-speedometer2', roles: ['SUPER_ADMIN', 'EDITOR', 'VIEWER'] },
+  { to: '/admin/account', label: 'My account', icon:'bi-person-gear', roles:['SUPER_ADMIN','EDITOR','VIEWER'] },
+  { to: '/admin/logs', label: 'Logs', icon:'bi-journal-check', roles:['SUPER_ADMIN'] },
   { to: '/admin/company', label: 'Company & Branding', icon: 'bi-building', roles: ['SUPER_ADMIN'] },
   { to: '/admin/contact', label: 'Contact & Social', icon: 'bi-telephone', roles: ['SUPER_ADMIN'] },
   { to: '/admin/navigation', label: 'Navigation & Sections', icon: 'bi-list-nested', roles: ['SUPER_ADMIN'] },
@@ -27,7 +29,7 @@ const NAV_LINKS: Array<{ to: string; label: string; icon: string; roles: AdminUs
   { to: '/admin/newsletter', label: 'Newsletter', icon: 'bi-envelope-paper', roles: ['SUPER_ADMIN','EDITOR'] },
   { to: '/admin/inbox', label: 'Messages', icon: 'bi-envelope', roles: ['SUPER_ADMIN', 'EDITOR', 'VIEWER'] },
   { to: '/admin/media', label: 'Media Library', icon: 'bi-images', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/settings', label: 'SEO, Legal & Users', icon: 'bi-shield-lock', roles: ['SUPER_ADMIN'] },
+  { to: '/admin/settings', label: 'Site settings, legal & users', icon: 'bi-shield-lock', roles: ['SUPER_ADMIN'] },
 ];
 
 export const AdminRoleGate: React.FC<{ roles: AdminUserSession['role'][]; children: React.ReactNode }> = ({ roles, children }) => {
