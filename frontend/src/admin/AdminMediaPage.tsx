@@ -1,3 +1,5 @@
+import { MediaImage } from '../components/MediaImage';
+import { uploadImages } from './uploadImages';
 import { portraitUrl } from '../components/Portrait';
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,9 +30,8 @@ export const AdminMediaPage: React.FC = () => {
       e.target.value = '';
       return;
     }
-    const fd = new FormData();
-    fd.append('file', file);
     try {
+      const fd = await uploadImages(file);
       await apiFetch('/api/admin/media/upload', { method: 'POST', body: fd });
       qc.invalidateQueries({ queryKey: ['admin-media'] });
       qc.invalidateQueries({ queryKey: ['admin-media-picker'] });
@@ -71,7 +72,7 @@ export const AdminMediaPage: React.FC = () => {
         {(data?.items || []).map((m: any) => (
           <div key={m.id} className="col-lg-3 col-md-4 col-sm-6">
             <div className="card border-0 shadow-sm h-100">
-              <img src={/placeholder-(team|testimonial)/i.test(m.publicUrl) ? portraitUrl(m.publicUrl) : m.publicUrl} alt={m.altText} className="card-img-top" style={{ height: 150, objectFit: 'cover' }} />
+              <MediaImage sizes="(max-width: 600px) 45vw, 240px" src={/placeholder-(team|testimonial)/i.test(m.publicUrl) ? portraitUrl(m.publicUrl) : m.publicUrl} alt={m.altText} className="card-img-top" style={{ height: 150, objectFit: 'cover' }} />
               <div className="card-body p-2">
                 <div className="small fw-bold text-truncate">{m.originalFilename}</div>
                 {m.placeholder && <span className="badge bg-warning text-dark mt-1">Placeholder</span>}

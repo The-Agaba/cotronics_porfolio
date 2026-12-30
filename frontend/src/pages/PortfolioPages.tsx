@@ -40,7 +40,7 @@ export const PortfolioDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }
           {isError && <div className="alert alert-warning">Project not found.</div>}
           {item && (
             <>
-              <PortfolioPreview item={item} className="portfolio-detail-preview mb-4" />
+              <PortfolioPreview detail item={item} className="portfolio-detail-preview mb-4" />
               {!websiteLink(item) && <p className="lead">{item.summary}</p>}
               <div dangerouslySetInnerHTML={{ __html: item.fullDescription }} />
               <div className="row g-3 mt-4 p-4 bg-grey rounded">

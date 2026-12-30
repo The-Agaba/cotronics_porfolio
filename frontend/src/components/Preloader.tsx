@@ -1,3 +1,4 @@
+import { MediaImage } from './MediaImage';
 import React, { useEffect, useState } from 'react';
 
 export const Preloader: React.FC<{ logoUrl?: string; pending?: boolean }> = ({ logoUrl, pending }) => {
@@ -11,7 +12,7 @@ export const Preloader: React.FC<{ logoUrl?: string; pending?: boolean }> = ({ l
 
   return (
     <div className={`preloader ${done ? 'preloader-deactivate' : ''}`} aria-hidden={done}>
-      <img src={logoUrl || '/api/public/media/seed/logo-light.png'} alt="CO-TRONICS"
+      <MediaImage loading="eager" src={logoUrl || '/api/public/media/seed/logo-light.png'} alt="CO-TRONICS"
         style={{ height: '56px', marginBottom: '84px' }} />
       <div className="loader-box" role="status" aria-label="Loading" />
     </div>

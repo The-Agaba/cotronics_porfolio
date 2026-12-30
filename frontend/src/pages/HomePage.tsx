@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MediaImage } from '../components/MediaImage';
 import { SiteBundle } from '../types/site';
 import { useTilt } from '../hooks/useAnimations';
 import { Navbar } from '../components/Navbar';
@@ -79,11 +80,12 @@ export const HomePage: React.FC<{ bundle: SiteBundle; variant?: number }> = ({ b
           </div>
         </div>
         <div ref={tiltRef} className="hero-image-tilt text-center" aria-hidden="true">
-          <img
-            src={hero?.mediaUrl || '/api/public/media/seed/hero-globe.png'}
-            alt=""
-            className="img-fluid hero-product-art"
-          />
+          <picture style={{ display: 'contents' }}>
+            <source media="(max-width: 991px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
+            <MediaImage loading="eager" fetchPriority="high" sizes="(min-width: 1450px) 900px, 62vw"
+              src={hero?.mediaUrl || '/api/public/media/seed/hero-globe.png'}
+              alt="" className="img-fluid hero-product-art" />
+          </picture>
         </div>
         <div className="hero-wave-bottom">
           <svg viewBox="0 0 1440 140" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style={{ width: '100%', height: 120 }}>

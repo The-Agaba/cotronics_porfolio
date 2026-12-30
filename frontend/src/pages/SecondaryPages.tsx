@@ -1,3 +1,4 @@
+import { MediaImage } from '../components/MediaImage';
 import React, { useState } from 'react';
 import { SiteBundle } from '../types/site';
 import { Navbar } from '../components/Navbar';
@@ -146,7 +147,7 @@ export const LegalPage: React.FC<{ bundle: SiteBundle; docType: 'PRIVACY_POLICY'
 export const NotFoundPage: React.FC<{ bundle?: SiteBundle }> = ({ bundle }) => (
   <div className="min-vh-100 d-flex align-items-center justify-content-center text-center px-3 bg-grey">
     <div style={{ maxWidth: 520 }}>
-      <img
+      <MediaImage
         src="/api/public/media/seed/placeholders/placeholder-404.svg"
         alt="404 Not Found"
         className="mb-4 shadow-sm"

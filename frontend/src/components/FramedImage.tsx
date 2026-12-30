@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MediaImage } from './MediaImage';
 
 interface ImageProps {
   src?: string;
@@ -6,6 +7,7 @@ interface ImageProps {
   alt: string;
   preserveImage?: boolean;
   website?: boolean;
+  detail?: boolean;
 }
 
 function safeImage(value?: string): value is string {
@@ -18,7 +20,8 @@ export function FramedImage(props: ImageProps) {
   return <Frame key={JSON.stringify([props.src, props.fallback])} {...props} />;
 }
 
-function Frame({ src, fallback, alt, preserveImage, website }: ImageProps) {
+function Frame({ src, fallback, alt, preserveImage, website, detail }: ImageProps) {
+  const sizes = detail ? '(min-width: 1100px) 960px, 100vw' : undefined;
   const images = [...new Set([src, fallback].filter(safeImage))];
   const [index, setIndex] = useState(0);
   const [ratio, setRatio] = useState(0);
@@ -30,16 +33,17 @@ function Frame({ src, fallback, alt, preserveImage, website }: ImageProps) {
   return (
     <span className="media-frame">
       {contain && url && (
-        <img src={url} alt="" aria-hidden="true" referrerPolicy="no-referrer" className="media-backdrop" />
+        <MediaImage src={url} sizes={sizes} alt="" aria-hidden="true" referrerPolicy="no-referrer" className="media-backdrop" />
       )}
       {url ? (
-        <img
+        <MediaImage
           key={url}
           className="media-subject"
           src={url}
           alt={alt}
           referrerPolicy="no-referrer"
-          loading="lazy"
+          sizes={sizes}
+          loading={detail ? 'eager' : 'lazy'}
           decoding="async"
           style={{ objectFit: contain ? 'contain' : 'cover' }}
           onLoad={({ currentTarget }) => setRatio(currentTarget.naturalWidth / currentTarget.naturalHeight)}

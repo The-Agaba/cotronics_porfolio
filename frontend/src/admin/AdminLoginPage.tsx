@@ -1,3 +1,4 @@
+import { MediaImage } from '../components/MediaImage';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../api/client';
@@ -101,7 +102,7 @@ export const AdminLoginPage: React.FC = () => {
       <div className="card shadow-lg border-0" style={{ maxWidth: 420, width: '100%' }}>
         <div className="card-body p-4 p-md-5">
           <div className="text-center mb-4">
-            <img src="/api/public/media/seed/logo-dark.png" alt="CO-TRONICS" style={{ height: 54 }} />
+            <MediaImage loading="eager" src="/api/public/media/seed/logo-dark.png" alt="CO-TRONICS" style={{ height: 54 }} />
             <h1 className="h4 mt-3 mb-1" style={{ color: '#041F3E' }}>Admin Portal</h1>
             <p className="text-muted small mb-0">Authorized CO-TRONICS Administrators Only</p>
           </div>

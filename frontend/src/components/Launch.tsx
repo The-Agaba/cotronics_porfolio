@@ -1,3 +1,4 @@
+import { MediaImage } from './MediaImage';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -122,7 +123,7 @@ export function ComingSoonPage({bundle}: {bundle: SiteBundle}) {
 
   return <main className="launch-screen">
     <div>
-      <Link to="/"><img src={bundle.branding.logoLightUrl} alt="CO-TRONICS home" height="60" /></Link>
+      <Link to="/"><MediaImage loading="eager" src={bundle.branding.logoLightUrl} alt="CO-TRONICS home" height="60" /></Link>
       {!data && (isError ? <p role="alert">Launch details are unavailable. <button className="btn btn-light" onClick={() => refetch()}>Try again</button></p> : <p>Loading launch details…</p>)}
       {data && expired && <div className="launch-head">
         <span>Coming soon</span><h1>No new launches scheduled</h1>

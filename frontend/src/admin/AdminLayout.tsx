@@ -1,3 +1,4 @@
+import { MediaImage } from '../components/MediaImage';
 import React, { useEffect } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -76,7 +77,7 @@ export const AdminLayout: React.FC = () => {
   return (
     <div className="admin-shell d-flex min-vh-100 bg-light">
       <header className="admin-mobile-header d-lg-none">
-        <img src="/api/public/media/seed/logo-light.png" alt="CO-TRONICS" height="36" />
+        <MediaImage loading="eager" src="/api/public/media/seed/logo-light.png" alt="CO-TRONICS" height="36" />
         <button type="button" className="btn btn-outline-light" aria-controls="admin-menu"
           aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
           <i className={`bi ${menuOpen ? 'bi-x-lg' : 'bi-list'} me-2`} aria-hidden="true" />
@@ -85,7 +86,7 @@ export const AdminLayout: React.FC = () => {
       </header>
       <aside id="admin-menu" data-open={menuOpen} className="text-white d-flex flex-column p-3" style={{ width: 260, background: '#041F3E', flexShrink: 0 }}>
         <div className="d-none d-lg-flex align-items-center gap-2 pb-3 mb-3 border-bottom border-secondary">
-          <img src="/api/public/media/seed/logo-light.png" alt="CO-TRONICS" style={{ height: 36 }} />
+          <MediaImage loading="eager" src="/api/public/media/seed/logo-light.png" alt="CO-TRONICS" style={{ height: 36 }} />
           <span className="badge bg-danger ms-auto">CMS</span>
         </div>
         <nav className="nav nav-pills flex-column gap-1 flex-grow-1">

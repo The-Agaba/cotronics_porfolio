@@ -1,8 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import assets from './src/media-manifest.json';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), {
+    name: 'initial-media',
+    transformIndexHtml(html) {
+      return html.replace('/api/public/media/seed/favicon.png', String(assets['/api/public/media/seed/favicon.png'][0][1]));
+    },
+  }],
   server: {
     port: 5173,
     proxy: {

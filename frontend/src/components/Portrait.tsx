@@ -1,3 +1,4 @@
+import { MediaImage } from './MediaImage';
 import React from 'react';
 
 export function portraitUrl(url?: string) {
@@ -5,7 +6,7 @@ export function portraitUrl(url?: string) {
 }
 
 export function Portrait({ src, alt, className }: {src?: string; alt: string; className?: string}) {
-  return <img src={portraitUrl(src)} className={className} loading="lazy" alt={alt}
+  return <MediaImage src={portraitUrl(src)} className={className} loading="lazy" alt={alt}
     onError={({ currentTarget }) => {
       if (currentTarget.getAttribute('src') !== '/person.svg') currentTarget.src = '/person.svg';
     }} />;

@@ -1,3 +1,4 @@
+import { MediaImage } from '../MediaImage';
 import { Portrait } from '../Portrait';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -108,7 +109,7 @@ export const AboutSection: React.FC<{ bundle: SiteBundle; section?: PageSection 
           </div>
           <div className="col-lg-6">
             <div className="about-image-wrap">
-              <img
+              <MediaImage sizes="(min-width: 1400px) 640px, (min-width: 992px) 50vw, 100vw"
                 src={section?.mediaUrl || '/api/public/media/seed/pdf_p06_img1.png'}
                 alt={bundle.company.name}
                 className="w-100 reference-artwork about-reference-artwork"
@@ -137,7 +138,7 @@ export const WhyChooseSection: React.FC<{ section?: PageSection; reverse?: boole
       <div className="container">
         <div className={`row align-items-center g-5 why-choose-layout ${reverse ? 'flex-lg-row-reverse' : ''}`}>
           <div className="col-lg-6 why-artwork-column">
-            <img
+            <MediaImage sizes="(min-width: 1400px) 640px, (min-width: 992px) 50vw, 100vw"
               src={section?.mediaUrl || (reverse
                 ? 'https://cutesolution.com/html/techvio/assets/img/choose-2.png'
                 : 'https://cutesolution.com/html/techvio/assets/img/choose-1.png')}
@@ -397,7 +398,7 @@ export const PartnersSection: React.FC<{ bundle: SiteBundle; section?: PageSecti
           {bundle.partners.map((p) => (
             <div key={p.id} className="col-lg-2 col-md-4 col-6 text-center">
               <a href={p.websiteUrl} target="_blank" rel="noreferrer" className="d-inline-block p-2">
-                <img src={p.logoUrl} alt={p.name} style={{ maxHeight: 75 }} />
+                <MediaImage src={p.logoUrl} alt={p.name} style={{ maxHeight: 75 }} />
               </a>
             </div>
           ))}
@@ -435,7 +436,7 @@ export const HomeContactSection: React.FC<{ bundle: SiteBundle; section?: PageSe
       <div className="row align-items-center g-5 contact-section-content contact-layout">
         <div className="col-lg-5 contact-artwork-column">
           <div className="contact-artwork-wrap">
-            <img
+            <MediaImage sizes="(min-width: 1400px) 640px, (min-width: 992px) 50vw, 100vw"
               src={section?.mediaUrl || 'https://cutesolution.com/html/techvio/assets/img/contact.jpg'}
               alt="Contact CO-TRONICS"
               className="w-100 contact-artwork reference-artwork"

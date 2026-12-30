@@ -1,3 +1,4 @@
+import { MediaImage } from '../components/MediaImage';
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -83,7 +84,7 @@ export const ServiceDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) 
           {srv && (
             <div className="row g-5">
               <div className="col-lg-8">
-                {srv.mediaUrl && <img src={srv.mediaUrl} alt={srv.title} className="w-100 mb-4 shadow-sm" />}
+                {srv.mediaUrl && <MediaImage loading="eager" sizes="(min-width: 992px) 800px, 100vw" src={srv.mediaUrl} alt={srv.title} className="w-100 mb-4 shadow-sm" />}
                 <h2 className="mb-3">{srv.title}</h2>
                 <div dangerouslySetInnerHTML={{ __html: srv.fullDescription }} />
                 {slug === 'electronics-smart-devices' && <AssemblyWorkflow />}

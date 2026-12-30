@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { optimizedUrl } from '../components/MediaImage';
 import { useQuery } from '@tanstack/react-query';
 import { publicApi } from '../api/client';
 
@@ -22,7 +23,7 @@ export function useSiteBundle() {
     if (b.bgLightColor) root.style.setProperty('--bg-light', b.bgLightColor);
     if (b.faviconUrl) {
       const link = document.getElementById('dynamic-favicon') as HTMLLinkElement | null;
-      if (link) link.href = b.faviconUrl;
+      if (link) link.href = optimizedUrl(b.faviconUrl);
     }
   }, [query.data?.branding]);
 

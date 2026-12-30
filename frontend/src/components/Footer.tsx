@@ -1,3 +1,4 @@
+import { MediaImage } from './MediaImage';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { publicApi } from '../api/client';
@@ -89,7 +90,7 @@ export const Footer: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
               <div className="col-lg-4 col-md-6">
                 <Link to="/" className="d-inline-block mb-3">
                   {bundle.branding.logoLightUrl ? (
-                    <img src={bundle.branding.logoLightUrl} alt={bundle.company.shortName} style={{ height: '52px', borderRadius: 0 }} />
+                    <MediaImage src={bundle.branding.logoLightUrl} alt={bundle.company.shortName} style={{ height: '52px', borderRadius: 0 }} />
                   ) : (
                     <h3 className="border-0 pb-0 mb-0">{bundle.company.shortName}</h3>
                   )}

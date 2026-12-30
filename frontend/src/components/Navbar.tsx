@@ -1,3 +1,4 @@
+import { MediaImage } from './MediaImage';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useScrollPosition } from '../hooks/useAnimations';
@@ -28,7 +29,7 @@ export const Navbar: React.FC<Props> = ({ bundle, solid = false }) => {
         <div className="d-flex align-items-center justify-content-between">
           <Link to="/" className="d-flex align-items-center gap-2" onClick={() => setMobileOpen(false)}>
             {logoSrc ? (
-              <img src={logoSrc} alt={bundle.company.shortName} style={{ height: '48px', width: 'auto', borderRadius: 0 }} />
+              <MediaImage loading="eager" src={logoSrc} alt={bundle.company.shortName} style={{ height: '48px', width: 'auto', borderRadius: 0 }} />
             ) : (
               <span className="fw-bold fs-4 text-white">{bundle.company.shortName}</span>
             )}

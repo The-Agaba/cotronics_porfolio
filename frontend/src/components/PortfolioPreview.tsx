@@ -15,10 +15,11 @@ export function websiteLink(item: Project) {
   }
 }
 
-export function PortfolioPreview({ item, className = '' }: { item: Project; className?: string }) {
+export function PortfolioPreview({ item, className = '', detail }: { item: Project; className?: string; detail?: boolean }) {
   const website = websiteLink(item);
   const image = (
     <FramedImage
+      detail={detail}
       src={website ? item.previewImageUrl : item.mediaUrl}
       fallback={website ? item.mediaUrl : undefined}
       alt={item.title}

@@ -167,7 +167,7 @@ export const BlogDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => 
             <div className="row justify-content-center">
               <div className="col-lg-9">
                 <article className="blog-detail-card">
-                  <BlogImage
+                  <BlogImage detail
                     imageUrl={post.coverMediaUrl || '/api/public/media/seed/placeholders/placeholder-blog-1.svg'}
                     alt={post.title}
                     href={blogPostHref(post.slug)}
