@@ -1292,7 +1292,7 @@ p {
   border-left: 4px solid var(--brand-accent);
   background: var(--surface-card);
 }
-.pricing-note p { margin: 0; line-height: 1.5; }
+.pricing-note p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
 .pricing-note strong { color: var(--text-heading); }
 .pricing-note .default-btn { flex-shrink: 0; padding: 9px 20px; }
 @media (max-width: 575px) {

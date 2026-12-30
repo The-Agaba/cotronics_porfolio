@@ -1,5 +1,6 @@
 import { AdminLaunchPage } from './AdminLaunchPage';
 import { AdminFaqPage } from './AdminFaqPage';
+import { AdminPricingNote } from './AdminPricingNote';
 import { AdminNewsletterPage } from './AdminNewsletterPage';
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
@@ -65,18 +66,22 @@ export default function AdminRoutes() {
         <Route
           path="pricing"
           element={
-            <AdminGenericCrudPage
-              title="Pricing Plans (TZS)"
-              endpoint="/api/admin/content/pricing"
-              defaultItem={{ currency: 'TZS', billingPeriod: '/project', status: 'PUBLISHED', ctaText: 'Get Started', ctaUrl: '/contact', featuresJson: '[]' }}
-              fields={[
-                { key: 'name', label: 'Plan Name' },
-                { key: 'priceAmount', label: 'Price Amount', type: 'number' },
-                { key: 'currency', label: 'Currency' },
-                { key: 'billingPeriod', label: 'Billing Period' },
-                { key: 'description', label: 'Description', type: 'textarea' },
-              ]}
-            />
+            <AdminRoleGate roles={['SUPER_ADMIN','EDITOR']}>
+              <AdminGenericCrudPage
+                title="Pricing Plans (TZS)"
+                endpoint="/api/admin/content/pricing"
+                defaultItem={{ currency: 'TZS', billingPeriod: '/project', status: 'PUBLISHED', ctaText: 'Get Started', ctaUrl: '/contact', featuresJson: '[]' }}
+                fields={[
+                  { key: 'name', label: 'Plan Name' },
+                  { key: 'priceAmount', label: 'Price Amount', type: 'number' },
+                  { key: 'currency', label: 'Currency' },
+                  { key: 'billingPeriod', label: 'Billing Period' },
+                  { key: 'description', label: 'Description', type: 'textarea' },
+                ]}
+              >
+                <AdminPricingNote />
+              </AdminGenericCrudPage>
+            </AdminRoleGate>
           }
         />
         <Route

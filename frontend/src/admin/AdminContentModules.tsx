@@ -14,6 +14,7 @@ interface FieldDef {
 }
 
 interface CrudProps {
+  children?: React.ReactNode;
   title: string;
   endpoint: string;
   fields: FieldDef[];
@@ -21,7 +22,7 @@ interface CrudProps {
   defaultItem?: Record<string, any>;
 }
 
-export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fields, paginated = true, defaultItem = {} }) => {
+export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fields, paginated = true, defaultItem = {}, children }) => {
   const qc = useQueryClient();
   const portfolio = endpoint.endsWith('/portfolio');
   const [saving, setSaving] = useState(false);
@@ -116,6 +117,7 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
         </button>
       </div>
 
+      {children}
       <div className="mb-3" style={{ maxWidth: 320 }}>
         <input className="form-control" type="search" aria-label={`Search ${title}`} placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>

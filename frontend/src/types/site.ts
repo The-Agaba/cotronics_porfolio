@@ -193,6 +193,12 @@ export interface BlogPost {
   publishedAt?: string;
 }
 
+export interface PricingNote {
+  heading: string;
+  message: string;
+  visible: boolean;
+}
+
 export interface SiteBundle {
   company: CompanyProfile;
   branding: BrandingSettings;
@@ -205,6 +211,7 @@ export interface SiteBundle {
   portfolioCategories: PortfolioCategory[];
   portfolio: PortfolioItem[];
   pricing: PricingPlan[];
+  pricingNote: PricingNote | null;
   team: TeamMember[];
   testimonials: Testimonial[];
   partners: Partner[];
