@@ -2,10 +2,7 @@ import { MediaImage } from '../MediaImage';
 import { Portrait } from '../Portrait';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Pagination } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/pagination';
+import { PeopleCarousel } from '../PeopleCarousel';
 import { useCountUp, useInView } from '../../hooks/useAnimations';
 import { PageSection, SiteBundle, StatisticItem } from '../../types/site';
 import { ContactFormBox } from '../ContactFormBox';
@@ -257,22 +254,9 @@ export const TestimonialsSection: React.FC<{ bundle: SiteBundle; section?: PageS
           <span className="sub-title">{section?.eyebrow || 'OUR TESTIMONIAL'}</span>
           <h2>{section?.title || 'Client Feedback'}</h2>
         </div>
-        <Swiper
-          modules={[Autoplay, Pagination]}
-          loop
-          spaceBetween={24}
-          speed={700}
-          autoplay={{ delay: 5200, pauseOnMouseEnter: true, disableOnInteraction: false }}
-          pagination={{ clickable: true }}
-          breakpoints={{
-            0: { slidesPerView: 1 },
-            768: { slidesPerView: 2 },
-            1200: { slidesPerView: 3 },
-          }}
-        >
+        <PeopleCarousel kind="testimonials">
           {bundle.testimonials.map((t) => (
-            <SwiperSlide key={t.id} className="pb-5">
-              <div className="single-testimonial">
+              <div key={t.id} className="single-testimonial">
                 <div className="rating-stars">
                   {Array.from({ length: t.rating }).map((_, idx) => (
                     <i key={idx} className="bi bi-star-fill mx-1" />
@@ -283,9 +267,8 @@ export const TestimonialsSection: React.FC<{ bundle: SiteBundle; section?: PageS
                 <h3 className="h5 mb-0">{t.authorName}</h3>
                 <span className="small text-muted">{[t.role, t.company].filter(Boolean).join(' • ')}</span>
               </div>
-            </SwiperSlide>
           ))}
-        </Swiper>
+        </PeopleCarousel>
       </div>
     </section>
   );
@@ -300,10 +283,9 @@ export const TeamSection: React.FC<{ bundle: SiteBundle; section?: PageSection }
           <span className="sub-title">{section?.eyebrow || 'TEAM MEMBER'}</span>
           <h2>{section?.title || 'Expert Team'}</h2>
         </div>
-        <div className="row team-grid">
+        <PeopleCarousel kind="team">
           {bundle.team.map((m) => (
-            <div key={m.id} className="col-lg-3 col-md-6">
-              <div className="single-team-box">
+              <div key={m.id} className="single-team-box">
                 <div className="team-image">
                   <Portrait src={m.photoUrl} alt={m.name} />
                   <div className="team-social-icon">
@@ -334,9 +316,8 @@ export const TeamSection: React.FC<{ bundle: SiteBundle; section?: PageSection }
                   <span>{m.role}</span>
                 </div>
               </div>
-            </div>
           ))}
-        </div>
+        </PeopleCarousel>
       </div>
     </section>
   );
