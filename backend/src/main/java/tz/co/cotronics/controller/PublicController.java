@@ -276,8 +276,8 @@ public class PublicController {
         response.setHeader("Cache-Control", "private, no-store");
         String owner = ownerHash(token);
         dto.put("comments", blogCommentRepo.visible(p.getId(), owner).stream().map(c -> Map.of(
-            "id", c.getId(), "authorName", c.getAuthorName(), "commentText", c.getCommentText(),
-            "createdAt", c.getCreatedAt(), "approved", c.isApproved(), "mine", c.ownedBy(owner))).toList());
+            "id", c.getId(), "authorName", c.getAuthorName(), "commentText", c.displayText(owner), "deleted", c.isDeleted(),
+            "createdAt", c.getCreatedAt(), "approved", c.isApproved(), "mine", !c.isDeleted() && c.ownedBy(owner))).toList());
         return dto;
     }
 
@@ -339,7 +339,7 @@ public class PublicController {
     public ResponseEntity<?> submitComment(@PathVariable String slug, @Valid @RequestBody CommentRequest req, HttpServletRequest request,
             @CookieValue(name="commenter", required=false) String token) {
         if (req.hpField() != null && !req.hpField().isBlank()) {
-            return ResponseEntity.ok(Map.of("message", "Comment submitted for moderation."));
+            return ResponseEntity.ok(Map.of("message", "Comment submitted."));
         }
         if (!rateLimitService.allow("comment:" + request.getRemoteAddr(), 5, 60)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
@@ -354,13 +354,13 @@ public class PublicController {
         c.setAuthorEmail(req.authorEmail().trim().toLowerCase());
         c.setWebsite(req.website());
         c.setCommentText(req.commentText().trim());
-        c.setApproved(false);
+        c.setApproved(true);
         blogCommentRepo.save(c);
         var cookie = org.springframework.http.ResponseCookie.from("commenter", token)
             .httpOnly(true).secure(secureCookies || request.isSecure()).sameSite("Strict")
             .path("/api/public/posts").maxAge(java.time.Duration.ofDays(365)).build();
         return ResponseEntity.status(HttpStatus.CREATED).header("Set-Cookie", cookie.toString())
-            .body(Map.of("message", "Comment submitted and awaiting moderation."));
+            .body(Map.of("message", "Comment published."));
     }
 
     @org.springframework.beans.factory.annotation.Value("${server.servlet.session.cookie.secure:false}")
@@ -384,7 +384,7 @@ public class PublicController {
     private BlogComment ownedComment(String slug, Long id, String token) {
         Long post = publishedPost(slug).getId();
         String owner = ownerHash(token);
-        return blogCommentRepo.findById(id).filter(c -> post.equals(c.getPostId()) && c.ownedBy(owner))
+        return blogCommentRepo.findById(id).filter(c -> !c.isDeleted() && post.equals(c.getPostId()) && c.ownedBy(owner))
             .orElseThrow(() -> new ResourceNotFoundException("This comment is no longer available to edit."));
     }
 
@@ -395,9 +395,9 @@ public class PublicController {
             @CookieValue(name="commenter", required=false) String token, @Valid @RequestBody EditComment edit) {
         BlogComment comment = ownedComment(slug, id, token);
         comment.setCommentText(edit.commentText().trim());
-        comment.setApproved(false);
+        comment.setApproved(true);
         blogCommentRepo.save(comment);
-        return Map.of("message", "Your updated comment is awaiting review.");
+        return Map.of("message", "Comment updated.");
     }
 
     @DeleteMapping("/posts/{slug}/comments/{id}")

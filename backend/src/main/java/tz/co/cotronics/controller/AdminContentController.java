@@ -372,15 +372,18 @@ public class AdminContentController {
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
     public List<BlogComment> listComments() { return blogCommentRepo.findAllByOrderByCreatedAtDesc(); }
 
-    @PatchMapping("/comments/{id}/approve")
+    public record RemoveComment(@NotBlank @Size(max=300) String reason, @NotNull Long revision) {}
+
+    @DeleteMapping("/comments/{id}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
-    public BlogComment approveComment(@PathVariable Long id, @RequestParam(required = false) Long revision) {
-        BlogComment c = blogCommentRepo.findById(id).orElseThrow();
-        if (revision != null && revision != c.getRevision()) {
-            throw new IllegalArgumentException("This comment changed. Review the latest version.");
-        }
-        c.setApproved(!c.isApproved());
-        return blogCommentRepo.save(c);
+    public void removeComment(@PathVariable Long id, @Valid @RequestBody RemoveComment request) {
+        BlogComment c = blogCommentRepo.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Comment no longer available."));
+        if (c.isDeleted() || request.revision() != c.getRevision())
+            throw new IllegalArgumentException("This comment changed. Refresh before deleting.");
+        c.remove(request.reason());
+        blogCommentRepo.save(c);
+        auditService.log("DELETE", "BlogComment", id.toString(), "{}");
     }
 
     // --- Careers & Events ---

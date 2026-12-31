@@ -7,10 +7,13 @@ import { apiFetch } from '../api/client';
 export const AdminInboxPage: React.FC = () => {
   const user = useOutletContext<AdminUserSession>();
   const [notice, setNotice] = React.useState('');
+  const [removing, setRemoving] = React.useState<number>();
+  const [reason, setReason] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
   const canReview = user.role !== 'VIEWER';
   const { data: comments = [], refetch } = useQuery({
     queryKey: ['review-comments'], enabled: canReview,
-    queryFn: () => apiFetch<{id:number; authorName:string; commentText:string; approved:boolean; revision:number}[]>('/api/admin/content/comments'),
+    queryFn: () => apiFetch<{id:number; authorName:string; commentText:string; deleted:boolean; revision:number}[]>('/api/admin/content/comments'),
   });
   const qc = useQueryClient();
   const { data: inquiries } = useQuery({ queryKey: ['admin-inquiries'], queryFn: () => apiFetch<any>('/api/admin/inquiries') });
@@ -37,19 +40,33 @@ export const AdminInboxPage: React.FC = () => {
       </div>
 
       {canReview && <section className="card border-0 shadow-sm p-4">
-        <h3 className="h5">Comments awaiting review</h3>
+        <h3 className="h5">Published comments</h3>
         {notice && <p role="status">{notice}</p>}
-        {!comments.some(c => !c.approved) && <span>No pending comments.</span>}
-        {comments.filter(c => !c.approved).map(c => <div key={c.id} className="py-2 border-top">
+        {!comments.some(c => !c.deleted) && <span>No published comments.</span>}
+        {comments.filter(c => !c.deleted).map(c => <div key={c.id} className="py-3 border-top text-break">
           <strong>{c.authorName}</strong><p>{c.commentText}</p>
-          <button className="btn btn-sm btn-outline-primary" onClick={async () => {
-            try {
-              await apiFetch(`/api/admin/content/comments/${c.id}/approve?revision=${c.revision}`, { method: 'PATCH' });
-              setNotice('Comment published.');
-              qc.invalidateQueries({queryKey:['post']});
-            } catch { setNotice('Unable to publish. Check the latest comment and try again.'); }
-            await refetch();
-          }}>Approve and publish</button>
+          {removing !== c.id ? <button disabled={busy} className="btn btn-sm btn-outline-danger"
+            onClick={()=>{setRemoving(c.id);setReason('');setNotice('')}}>Delete comment</button> :
+            <form onSubmit={async e=>{
+              e.preventDefault();
+              if (!reason.trim() || busy) return;
+              setBusy(true);
+              try {
+                await apiFetch('/api/admin/content/comments/'+c.id, {method:'DELETE',
+                  body:JSON.stringify({reason:reason.trim(),revision:c.revision})});
+                setNotice('Comment deleted.');
+                setRemoving(undefined);
+                qc.invalidateQueries({queryKey:['post']});
+              } catch { setNotice('Could not delete this comment. Check the latest version and try again.'); }
+              finally { setBusy(false); await refetch(); }
+            }}>
+              <label className="w-100">Reason for deletion (required)
+                <textarea autoFocus className="form-control" maxLength={300} required value={reason} onChange={e=>setReason(e.target.value)}/>
+              </label>
+              <p className="small">Only the author sees this reason. Other readers will see “Deleted”. This cannot be undone.</p>
+              <button className="btn btn-danger me-2" disabled={busy || !reason.trim()}>Confirm deletion</button>
+              <button type="button" className="btn btn-light" disabled={busy} onClick={()=>setRemoving(undefined)}>Cancel</button>
+            </form>}
         </div>)}
       </section>}
       <div className="card border-0 shadow-sm p-4">

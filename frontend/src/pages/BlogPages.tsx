@@ -202,7 +202,7 @@ export const BlogDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => 
                             </div>
                             <p style={{whiteSpace:'pre-wrap', overflowWrap:'anywhere'}}>{comment.commentText}</p>
                             {comment.mine && <>
-                              {!comment.approved && <small className="text-muted">Awaiting review · Only visible to you</small>}
+
                               <div className="d-flex flex-wrap gap-2 mt-2">
                                 {removing === comment.id ? <>
                                   <span className="w-100">Permanently delete this comment?</span>
@@ -235,7 +235,7 @@ export const BlogDetailPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => 
                 <section className="blog-comment-form" aria-labelledby="blog-reply-title">
                   <span className="blog-comments-kicker">Join the conversation</span>
                   <h3 id="blog-reply-title" className="h4 mb-2">{editing ? 'Edit your comment' : 'Leave a Reply'}</h3>
-                  <p className="blog-form-note">Your comment will be reviewed before it appears publicly.</p>
+                  <p className="blog-form-note">Comments appear immediately. Keep personal details out of your message.</p>
                   <form onSubmit={submitComment} className="row g-3">
                     {!editing && <>
                     <input tabIndex={-1} autoComplete="off" type="text" value={commentForm.hpField} onChange={(e) => setCommentForm({ ...commentForm, hpField: e.target.value })} style={{ display: 'none' }} />

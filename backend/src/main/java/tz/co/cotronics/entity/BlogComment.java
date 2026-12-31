@@ -16,6 +16,19 @@ public class BlogComment extends BaseTimestampEntity {
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "owner_hash") private String ownerHash;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "deletion_reason") private String deletionReason;
+
+    public boolean isDeleted() { return deletionReason != null; }
+    public void remove(String reason) {
+        deletionReason = reason.strip();
+        commentText = "Deleted";
+        website = null;
+    }
+    public String displayText(String owner) {
+        return isDeleted() && ownedBy(owner) ? "Deleted (" + deletionReason + ")" : commentText;
+    }
+
     @Version private long revision;
 
     public long getRevision() { return revision; }
