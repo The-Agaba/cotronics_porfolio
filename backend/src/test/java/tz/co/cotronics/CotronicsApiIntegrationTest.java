@@ -291,6 +291,7 @@ class CotronicsApiIntegrationTest {
 
     @Test
     @WithMockUser(roles = "EDITOR")
+    @org.springframework.transaction.annotation.Transactional
     void savedWebsiteUsesServerPreviewAndProductHasNoLink() throws Exception {
         when(previews.image(URI.create("https://example.org/demo"))).thenReturn("https://example.org/social.jpg");
         String path = "/api/admin/content/portfolio";
@@ -505,5 +506,21 @@ class CotronicsApiIntegrationTest {
             .andExpect(jsonPath("$.contact.phone").value("0746946232"))
             .andExpect(jsonPath("$.testimonials[?(@.authorName == 'Nancy Kyuki' && @.rating == 5)]").isNotEmpty())
             .andExpect(jsonPath("$.testimonials[?(@.authorName == 'Enjoy Mugisha' && @.rating == 5)]").isNotEmpty());
+    }
+
+    @Test
+    void domGadgetsReplacesCpayOnTheHomePage() throws Exception {
+        mockMvc.perform(get("/api/public/portfolio/dom-gadgets"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.liveUrl").value("https://domgadgets.co.tz/"))
+            .andExpect(jsonPath("$.previewImageUrl").value("/dom-gadgets-preview.jpg"));
+        var response = mockMvc.perform(get("/api/public/site-bundle")).andReturn().getResponse();
+        var bundle = new com.fasterxml.jackson.databind.ObjectMapper().readTree(response.getContentAsByteArray());
+        var projects = bundle.get("portfolio");
+        org.junit.jupiter.api.Assertions.assertEquals("dom-gadgets", projects.get(2).get("slug").asText());
+        org.junit.jupiter.api.Assertions.assertTrue(projects.size() > 6);
+        org.junit.jupiter.api.Assertions.assertEquals("cpay-payment-platform", projects.get(projects.size()-1).get("slug").asText());
+        org.junit.jupiter.api.Assertions.assertTrue(bundle.get("testimonials").toString().contains("website"));
+        org.junit.jupiter.api.Assertions.assertTrue(bundle.get("testimonials").toString().contains("electronics"));
     }
 }
