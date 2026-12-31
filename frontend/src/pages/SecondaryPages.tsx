@@ -108,7 +108,7 @@ export const ContactPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => (
         <div className="row g-5">
           <div className="col-lg-7" id="inquiry" style={{scrollMarginTop: 92}}>
             <h2 className="mb-3">Let&apos;s Build Something Together</h2>
-            <p className="mb-4 d-none d-md-block">Design • Develop • Manufacture • Integrate</p>
+            <p className="mb-4 d-none d-md-block">{bundle.heroSlides?.[0]?.eyebrow || 'INNOVATE. DESIGN. BUILD'}</p>
             <ContactInquiry />
           </div>
           <div className="col-lg-5 d-flex flex-column gap-3">
