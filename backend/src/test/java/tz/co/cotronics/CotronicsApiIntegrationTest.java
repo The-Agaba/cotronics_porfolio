@@ -509,7 +509,7 @@ class CotronicsApiIntegrationTest {
     }
 
     @Test
-    void domGadgetsReplacesCpayOnTheHomePage() throws Exception {
+    void homeFeaturesCpayAndDomGadgetsWithSimsLastInPortfolio() throws Exception {
         mockMvc.perform(get("/api/public/portfolio/dom-gadgets"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.liveUrl").value("https://domgadgets.co.tz/"))
@@ -519,8 +519,22 @@ class CotronicsApiIntegrationTest {
         var projects = bundle.get("portfolio");
         org.junit.jupiter.api.Assertions.assertEquals("dom-gadgets", projects.get(2).get("slug").asText());
         org.junit.jupiter.api.Assertions.assertTrue(projects.size() > 6);
-        org.junit.jupiter.api.Assertions.assertEquals("cpay-payment-platform", projects.get(projects.size()-1).get("slug").asText());
+        org.junit.jupiter.api.Assertions.assertEquals("cpay-payment-platform", projects.get(1).get("slug").asText());
+        org.junit.jupiter.api.Assertions.assertEquals("sims-inventory-monitoring", projects.get(projects.size()-1).get("slug").asText());
         org.junit.jupiter.api.Assertions.assertTrue(bundle.get("testimonials").toString().contains("website"));
         org.junit.jupiter.api.Assertions.assertTrue(bundle.get("testimonials").toString().contains("electronics"));
+    }
+
+    @Test
+    void partnerLogosReplaceSampleCustomers() throws Exception {
+        mockMvc.perform(get("/api/public/site-bundle"))
+            .andExpect(jsonPath("$.partners.length()").value(3))
+            .andExpect(jsonPath("$.partners[0].name").value("CPAY"))
+            .andExpect(jsonPath("$.partners[1].name").value("Dom Gadgets"))
+            .andExpect(jsonPath("$.partners[2].name").value("FikaGo"))
+            .andExpect(jsonPath("$.partners[0].websiteUrl").value("https://tappay-self.vercel.app/login"))
+            .andExpect(jsonPath("$.partners[1].websiteUrl").value("https://domgadgets.co.tz/"))
+            .andExpect(jsonPath("$.partners[2].websiteUrl").value("https://www.instagram.com/fikago.tz/"))
+            .andExpect(jsonPath("$.partners[2].logoUrl").value("/api/public/media/seed/partners/fikago-logo.png"));
     }
 }

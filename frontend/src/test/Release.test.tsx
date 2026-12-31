@@ -4,7 +4,7 @@ import {MemoryRouter,Routes,Route,Link} from 'react-router-dom';
 import {it,expect,vi} from 'vitest';
 import {Footer} from '../components/Footer';
 import {ContactPage} from '../pages/SecondaryPages';
-import {PortfolioSection} from '../components/sections/HomeSections';
+import {PartnersSection,PortfolioSection} from '../components/sections/HomeSections';
 import {BrandFields} from '../admin/BrandFields';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 
@@ -33,9 +33,11 @@ it('limits only the homepage to the first six projects',()=>{
   const view=(home:boolean)=><MemoryRouter><PortfolioSection home={home} bundle={bundle}/></MemoryRouter>;
   const {rerender}=render(view(true));
   expect(screen.getAllByText('View Details')).toHaveLength(6);
+  expect(document.querySelector('.project-grid')).toHaveClass('justify-content-center');
   expect(screen.getByText('View More Projects')).toHaveAttribute('href','/portfolio');
   rerender(view(false));
   expect(screen.getAllByText('View Details')).toHaveLength(8);
+  expect(document.querySelector('.project-grid')).toHaveClass('justify-content-start');
 });
 
 it('updates the visual gradient without exposing code',()=>{
@@ -45,4 +47,14 @@ it('updates the visual gradient without exposing code',()=>{
   render(<QueryClientProvider client={client}><BrandFields form={{}} update={update}/></QueryClientProvider>);
   fireEvent.change(screen.getByLabelText('Position 2'),{target:{value:'62'}});
   expect(update.mock.calls[0][0].heroGradient).toContain('62%');
+});
+
+it('keeps logos visible without turning missing partner addresses into dead links',()=>{
+  const partners = [
+    {id:1,name:'Dom Gadgets',websiteUrl:'https://domgadgets.co.tz/',logoUrl:'/dom.png'},
+    {id:2,name:'FikaGo',websiteUrl:'#',logoUrl:'/fikago.png'}
+  ];
+  render(<PartnersSection bundle={{...bundle, partners}}/>);
+  expect(screen.getByRole('link',{name:'Dom Gadgets'})).toHaveAttribute('href',partners[0].websiteUrl);
+  expect(screen.getByAltText('FikaGo').closest('a')).toBeNull();
 });

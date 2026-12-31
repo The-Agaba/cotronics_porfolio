@@ -200,7 +200,7 @@ export const PortfolioSection: React.FC<{ bundle: SiteBundle; section?: PageSect
           ))}
         </ul>
 
-        <div className="row project-grid">
+        <div className={`row project-grid ${home ? 'justify-content-center' : 'justify-content-start'}`}>
           {filtered.map((item) => (
             <div key={item.id} className="col-lg-4 col-md-6">
               <article className="single-portfolio">
@@ -374,14 +374,13 @@ export const PartnersSection: React.FC<{ bundle: SiteBundle; section?: PageSecti
           <span className="sub-title">{section?.eyebrow || 'TRUSTED PARTNERS'}</span>
           <h2>{section?.title || 'Our Customers'}</h2>
         </div>
-        <div className="row g-4 justify-content-center align-items-center">
-          {bundle.partners.map((p) => (
-            <div key={p.id} className="col-lg-2 col-md-4 col-6 text-center">
-              <a href={p.websiteUrl} target="_blank" rel="noreferrer" className="d-inline-block p-2">
-                <MediaImage src={p.logoUrl} alt={p.name} style={{ maxHeight: 75 }} />
-              </a>
-            </div>
-          ))}
+        <div className="partner-logos">
+          {bundle.partners.map(p => {
+            const logo = <MediaImage src={p.logoUrl} alt={p.name} />;
+            return /^https?:\/\//i.test(p.websiteUrl)
+              ? <a key={p.id} href={p.websiteUrl} target="_blank" rel="noopener noreferrer">{logo}</a>
+              : <span key={p.id}>{logo}</span>;
+          })}
         </div>
       </div>
     </section>
