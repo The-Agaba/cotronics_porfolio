@@ -318,7 +318,7 @@ class CotronicsApiIntegrationTest {
     }
 
     @Test
-    void onlyTheOriginalBrowserCanSeePendingCommentsAndChangeThem() throws Exception {
+    void commentsPublishImmediatelyButOnlyTheirAuthorCanEdit() throws Exception {
         var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
         String slug = mapper.readTree(mockMvc.perform(get("/api/public/posts")).andReturn()
             .getResponse().getContentAsString()).at("/items/0/slug").asText();
@@ -336,7 +336,7 @@ class CotronicsApiIntegrationTest {
         String item = url + "/comments/" + id;
         var stranger = new jakarta.servlet.http.Cookie("commenter", java.util.UUID.randomUUID().toString());
         String edit = "{\"commentText\":\"Updated text\"}";
-        mockMvc.perform(get(url).cookie(stranger)).andExpect(jsonPath("$.comments[?(@.authorName == 'Reader')]").isEmpty());
+        mockMvc.perform(get(url).cookie(stranger)).andExpect(jsonPath("$.comments[?(@.authorName == 'Reader')]").isNotEmpty());
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(item)
             .cookie(stranger).contentType(MediaType.APPLICATION_JSON).content(edit)).andExpect(status().isNotFound());
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(item))
@@ -344,7 +344,7 @@ class CotronicsApiIntegrationTest {
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(item)
             .cookie(cookie).contentType(MediaType.APPLICATION_JSON).content(edit)).andExpect(status().isOk());
         mockMvc.perform(get(url).cookie(cookie)).andExpect(jsonPath("$.comments[0].commentText").value("Updated text"))
-            .andExpect(jsonPath("$.comments[0].approved").value(false));
+            .andExpect(jsonPath("$.comments[0].approved").value(true));
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(item)
             .cookie(cookie)).andExpect(status().isOk());
         mockMvc.perform(get(url).cookie(cookie)).andExpect(jsonPath("$.comments[?(@.mine == true)]").isEmpty());
@@ -534,7 +534,7 @@ class CotronicsApiIntegrationTest {
             .andExpect(jsonPath("$.partners[2].name").value("FikaGo"))
             .andExpect(jsonPath("$.partners[0].websiteUrl").value("https://tappay-self.vercel.app/login"))
             .andExpect(jsonPath("$.partners[1].websiteUrl").value("https://domgadgets.co.tz/"))
-            .andExpect(jsonPath("$.partners[2].websiteUrl").value("https://www.instagram.com/fikago.tz/"))
+            .andExpect(jsonPath("$.partners[2].websiteUrl").value("https://fikago.co.tz/"))
             .andExpect(jsonPath("$.partners[2].logoUrl").value("/api/public/media/seed/partners/fikago-logo.png"));
     }
 
@@ -558,5 +558,30 @@ class CotronicsApiIntegrationTest {
         partner.remove("websiteUrl");
         mockMvc.perform(post(endpoint).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(partner.toString()))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void deletionReasonIsPrivate() throws Exception {
+        String url = "/api/public/posts/meet-cbotics";
+        var result = mockMvc.perform(post(url + "/comments").contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"authorName":"Visitor","authorEmail":"visitor@example.org","commentText":"Example"}
+                """)).andExpect(status().isCreated()).andReturn();
+        var cookie = result.getResponse().getCookie("commenter");
+        var id = db.queryForObject("select max(id) from blog_comments",Long.class);
+        String path = "/api/admin/content/comments/"+id;
+        var editor = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("editor").roles("EDITOR");
+        for (String reason : java.util.List.of(" ", "Off topic")) {
+            mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(path)
+                .with(editor).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"reason":"%s","revision":0}
+                    """.formatted(reason))).andExpect(reason.isBlank()?status().isBadRequest():status().isOk());
+        }
+        mockMvc.perform(get(url)).andExpect(jsonPath("$.comments[0].commentText").value("Deleted"))
+            .andExpect(jsonPath("$.comments[0].deletionReason").doesNotExist());
+        mockMvc.perform(get(url).cookie(cookie)).andExpect(jsonPath("$.comments[0].commentText").value("Deleted (Off topic)"))
+            .andExpect(jsonPath("$.comments[0].mine").value(false));
     }
 }
