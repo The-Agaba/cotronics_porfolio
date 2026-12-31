@@ -5,6 +5,7 @@
 
 # Frontend dependencies and build output
 frontend/node_modules/
+frontend/.vercel/
 frontend/dist/
 frontend/.vite/
 
