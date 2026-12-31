@@ -44,11 +44,11 @@ server:
     include-binding-errors: never
   servlet:
     session:
+      timeout: 20m
       cookie:
         http-only: true
         same-site: lax
         secure: ${COOKIE_SECURE:false}
-        max-age: 86400
 
 app:
   site-url: ${SITE_URL:https://www.co-tronicstechnology.co.tz}

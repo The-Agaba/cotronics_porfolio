@@ -1,3 +1,4 @@
+import { useWorkspaceTimeout } from './useWorkspaceTimeout';
 import { MediaImage } from '../components/MediaImage';
 import React, { useEffect } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
@@ -64,6 +65,18 @@ export const AdminLayout: React.FC = () => {
     retry: false,
   });
 
+  const alerts = useQuery({
+    queryKey: ['login-alerts',user?.id], enabled: !!user, refetchInterval: 60000, retry: false,
+    queryFn: () => apiFetch<{ browser: string; created: string }[]>('/api/auth/alerts'),
+  });
+  const [alertError, setAlertError] = React.useState(false);
+  async function acknowledge() {
+    try {
+      await apiFetch('/api/auth/alerts/acknowledge', {method: 'POST'});
+      setAlertError(false);
+      await alerts.refetch();
+    } catch { setAlertError(true); }
+  }
   useWorkspaceTimeout(!!user);
   if (isLoading) {
     return <div className="min-vh-100 d-flex align-items-center justify-content-center">Checking session...</div>;
@@ -126,9 +139,15 @@ export const AdminLayout: React.FC = () => {
       </aside>
 
       <main className="flex-grow-1 p-4">
+        {!!alerts.data?.length && <section role="status" className="alert alert-warning">
+          <strong>New browser sign-in</strong>
+          {alerts.data.map(a => <div key={a.created}>{a.browser} · {new Date(a.created).toLocaleString()}</div>)}
+          <p className="my-2">Don’t recognize a sign-in? <Link to="/workspace/account">Change your password</Link> and contact your administrator.</p>
+          <button className="btn btn-sm btn-outline-dark" onClick={acknowledge}>I recognize these sign-ins</button>
+          {alertError && <p role="alert">Could not dismiss this alert. Please try again.</p>}
+        </section>}
         <Outlet context={user} />
       </main>
     </div>
   );
 };
-import { useWorkspaceTimeout } from './useWorkspaceTimeout';

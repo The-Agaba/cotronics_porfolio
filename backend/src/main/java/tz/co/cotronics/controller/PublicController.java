@@ -433,7 +433,7 @@ public class PublicController {
 
     @GetMapping(value = "/robots.txt", produces = MediaType.TEXT_PLAIN_VALUE)
     public String robots() {
-        return "User-agent: *\nDisallow: /admin\nDisallow: /api/admin/\nDisallow: /api/auth/\nSitemap: "
+        return "User-agent: *\nDisallow: /workspace\nDisallow: /api/admin/\nDisallow: /api/auth/\nSitemap: "
             + siteUrl.replaceAll("/+$", "") + "/sitemap.xml\n";
     }
 

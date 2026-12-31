@@ -64,12 +64,12 @@ public class SitePages {
 
     private static String escape(String text) { return HtmlUtils.htmlEscape(text, "UTF-8"); }
 
-    @GetMapping(value = {"/", "/{page:[a-zA-Z0-9_-]+}", "/services/{slug}", "/portfolio/{slug}", "/blog/{slug}", "/admin/**"},
+    @GetMapping(value = {"/", "/{page:[a-zA-Z0-9_-]+}", "/services/{slug}", "/portfolio/{slug}", "/blog/{slug}", "/workspace/**"},
                 produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> page(HttpServletRequest request, @PathVariable(required=false) String slug) throws IOException {
         String path = request.getRequestURI().replaceFirst("^/home-[2-8]$", "/").replaceFirst("^/blog-sidebar$", "/blog");
         String area = path.equals("/") ? "home" : path.split("/")[1];
-        if ("admin".equals(area) || "unsubscribe".equals(area)) return ResponseEntity.ok()
+        if ("workspace".equals(area) || "unsubscribe".equals(area)) return ResponseEntity.ok()
             .cacheControl(CacheControl.noStore()).header("X-Robots-Tag","noindex, nofollow").body(html);
 
         Page item = slug == null ? null : detail(area, slug).orElse(null);

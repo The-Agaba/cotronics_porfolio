@@ -29,7 +29,7 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     throw new Error(msg);
   }
   if (!res.ok) {
-    if (res.status === 401 && url.startsWith('/api/admin/') && location.pathname.startsWith('/workspace/')) {
+    if (res.status === 401 && (url.startsWith('/api/admin/') || url === '/api/auth/activity' || url === '/api/auth/alerts') && location.pathname.startsWith('/workspace/')) {
       location.replace('/workspace/login?expired=1');
     }
     let msg = res.status === 413 ? 'Choose a smaller file and try again.' :

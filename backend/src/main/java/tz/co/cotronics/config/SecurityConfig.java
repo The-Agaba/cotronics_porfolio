@@ -43,7 +43,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, tz.co.cotronics.security.WorkspaceProxy proxy) throws Exception {
         CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
         requestHandler.setCsrfRequestAttributeName(null);
 
@@ -57,10 +57,15 @@ public class SecurityConfig {
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/public/**").permitAll()
+                .requestMatchers(req -> {
+                    String path = req.getRequestURI().substring(req.getContextPath().length());
+                    return (path.startsWith("/api/") || path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs"))
+                        && proxy.reject(req);
+                }).denyAll()
                 .requestMatchers("/api/auth/login", "/api/auth/csrf").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").hasRole("SUPER_ADMIN")
-                .requestMatchers(HttpMethod.GET, "/", "/*", "/assets/**", "/optimized/**", "/services/*", "/blog/*", "/portfolio/*", "/admin/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/", "/*", "/assets/**", "/optimized/**", "/services/*", "/blog/*", "/portfolio/*", "/workspace/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/admin/**").hasAnyRole("SUPER_ADMIN", "EDITOR", "VIEWER")
                 .requestMatchers(HttpMethod.POST, "/api/admin/users/change-password", "/api/admin/account/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/admin/**").hasAnyRole("SUPER_ADMIN", "EDITOR")

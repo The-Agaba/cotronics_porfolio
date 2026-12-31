@@ -22,6 +22,7 @@ import tz.co.cotronics.config.RateLimitService;
 import tz.co.cotronics.entity.AdminUser;
 import tz.co.cotronics.repository.AdminUserRepository;
 import tz.co.cotronics.security.AuditService;
+import tz.co.cotronics.security.LoginAlerts;
 import tz.co.cotronics.security.PasswordResetNotifier;
 
 import java.time.Instant;
@@ -36,6 +37,7 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    private final LoginAlerts alerts;
     private final AuthenticationManager authenticationManager;
     private final AdminUserRepository adminUserRepository;
     private final RateLimitService rateLimitService;
@@ -44,12 +46,13 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    public AuthController(AuthenticationManager authenticationManager,
+    public AuthController(LoginAlerts alerts, AuthenticationManager authenticationManager,
                           AdminUserRepository adminUserRepository,
                           RateLimitService rateLimitService,
                           AuditService auditService,
                           PasswordResetNotifier passwordResetNotifier,
                           PasswordEncoder passwordEncoder) {
+        this.alerts = alerts;
         this.authenticationManager = authenticationManager;
         this.adminUserRepository = adminUserRepository;
         this.rateLimitService = rateLimitService;
@@ -90,6 +93,7 @@ public class AuthController {
 
             HttpSession session = request.getSession(true);
             request.changeSessionId();
+            session.setAttribute("lastStaffAction", System.currentTimeMillis());
             session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
 
             AdminUser user = adminUserRepository.findByEmailIgnoreCase(auth.getName()).orElseThrow();
@@ -97,6 +101,7 @@ public class AuthController {
             user.setLastLoginAt(Instant.now());
             adminUserRepository.save(user);
 
+            alerts.check(user, request, response);
             auditService.log("LOGIN", "AdminUser", String.valueOf(user.getId()), "{}");
             return ResponseEntity.ok(new AdminSessionDto(user.getId(), user.getEmail(), user.getFullName(), user.getRole()));
         } catch (BadCredentialsException ex) {
@@ -104,6 +109,20 @@ public class AuthController {
                 .body(Map.of("status", 401, "message", "Invalid email or password"));
         }
     }
+
+    @GetMapping("/alerts")
+    public java.util.List<Map<String,Object>> alerts(Authentication auth) {
+        return alerts.pending(adminUserRepository.findByEmailIgnoreCase(auth.getName()).orElseThrow().getId());
+    }
+
+    @PostMapping("/alerts/acknowledge")
+    public ResponseEntity<Void> acknowledge(Authentication auth) {
+        alerts.acknowledge(adminUserRepository.findByEmailIgnoreCase(auth.getName()).orElseThrow().getId());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/activity")
+    public ResponseEntity<Void> activity() { return ResponseEntity.noContent().build(); }
 
     @PostMapping("/logout")
     public Map<String, String> logout(HttpServletRequest request) {

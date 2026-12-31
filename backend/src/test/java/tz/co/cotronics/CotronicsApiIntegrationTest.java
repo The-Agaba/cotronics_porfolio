@@ -381,7 +381,7 @@ class CotronicsApiIntegrationTest {
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
                 .string(org.hamcrest.Matchers.containsString("application/ld+json")));
         mockMvc.perform(get("/portfolio/no-such-project")).andExpect(status().isNotFound());
-        mockMvc.perform(get("/admin/login")).andExpect(status().isOk())
+        mockMvc.perform(get("/workspace/login")).andExpect(status().isOk())
             .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
                 .string("X-Robots-Tag","noindex, nofollow"));
     }
