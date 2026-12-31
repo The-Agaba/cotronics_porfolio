@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { MediaImage } from '../components/MediaImage';
 import { SiteBundle } from '../types/site';
 import { useTilt } from '../hooks/useAnimations';
@@ -6,7 +6,6 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { ParticlesBackground } from '../components/ParticlesBackground';
 import { RippleButton } from '../components/RippleButton';
-import { VideoModal } from '../components/VideoModal';
 import {
   AboutSection,
   BlogSection,
@@ -21,9 +20,8 @@ import {
   WhyChooseSection,
 } from '../components/sections/HomeSections';
 
-export const HomePage: React.FC<{ bundle: SiteBundle; variant?: number }> = ({ bundle, variant = 1 }) => {
+export const HomePage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
   const tiltRef = useTilt();
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   const hero = bundle.heroSlides[0];
   const sectionMap = new Map(bundle.sections.map((s) => [s.sectionKey, s]));
@@ -31,7 +29,7 @@ export const HomePage: React.FC<{ bundle: SiteBundle; variant?: number }> = ({ b
 
   return (
     <>
-      <Navbar bundle={bundle} solid={variant === 2} />
+      <Navbar bundle={bundle} />
 
       <section className="home-section">
         <ParticlesBackground />
@@ -63,17 +61,6 @@ export const HomePage: React.FC<{ bundle: SiteBundle; variant?: number }> = ({ b
                     <i className="bi bi-telephone-fill hero-contact-icon" aria-hidden="true" />
                     <span className="hero-contact-label">{hero?.ctaSecondaryText || 'Contact Us'}</span>
                   </RippleButton>
-                  {variant === 2 && (
-                    <button
-                      type="button"
-                      className="btn btn-outline-light rounded-circle d-inline-flex align-items-center justify-content-center"
-                      style={{ width: 48, height: 48 }}
-                      aria-label="Play Intro Video"
-                      onClick={() => setVideoUrl(hero?.videoUrl || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ')}
-                    >
-                      <i className="bi bi-play-fill fs-4" />
-                    </button>
-                  )}
                 </div>
               </div>
             </div>
@@ -108,7 +95,6 @@ export const HomePage: React.FC<{ bundle: SiteBundle; variant?: number }> = ({ b
       {hasSection('contact') && <HomeContactSection bundle={bundle} section={sectionMap.get('contact')} />}
 
       <Footer bundle={bundle} />
-      <VideoModal url={videoUrl} onClose={() => setVideoUrl(null)} />
     </>
   );
 };

@@ -21,7 +21,7 @@ let siteOrigin: string | undefined;
 export function PublicMetadata({ bundle }: { bundle: SiteBundle }) {
   const { pathname } = useLocation();
   useEffect(() => {
-    const path = pathname.replace(/\/+$/, '').replace(/^\/home-[2-8]$/, '').replace(/^\/blog-sidebar$/, '/blog');
+    const path = pathname.replace(/\/+$/, '');
     const [, section = 'home', slug, ...more] = path.split('/');
     const settings = bundle.seo?.[section];
     const project = section === 'portfolio' && slug ? bundle.portfolio.find(p => p.slug === slug) : undefined;

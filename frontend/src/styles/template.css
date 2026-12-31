@@ -187,7 +187,7 @@ p {
 
 /* Keep the action distinct from dark banners, including the transparent header. */
 :is(.home-section, .hire-section, .footer-subscribe-wrapper,
-    .navbar-section:not(.is-sticky, .navbar-solid) .desktop-nav)
+    .navbar-section:not(.is-sticky) .desktop-nav)
     :is(.default-btn, .default-btn-one, .default-btn-two) {
   --action-hover: #ffad42;
   --action-ink: #041f3e;
@@ -231,11 +231,6 @@ p {
   background-color: transparent;
 }
 
-.navbar-section.navbar-solid {
-  background-color: #ffffff;
-  box-shadow: 0 2px 28px rgba(4, 31, 62, 0.08);
-}
-
 .navbar-section.is-sticky {
   background-color: #ffffff;
   box-shadow: 0 2px 28px rgba(4, 31, 62, 0.12);
@@ -252,8 +247,7 @@ p {
   gap: 5px;
 }
 
-.navbar-section.is-sticky .nav-link-item,
-.navbar-section.navbar-solid .nav-link-item {
+.navbar-section.is-sticky .nav-link-item {
   color: var(--brand-secondary);
 }
 
@@ -263,9 +257,7 @@ p {
 }
 
 .navbar-section.is-sticky .nav-link-item:hover,
-.navbar-section.is-sticky .nav-link-item.active,
-.navbar-section.navbar-solid .nav-link-item:hover,
-.navbar-section.navbar-solid .nav-link-item.active {
+.navbar-section.is-sticky .nav-link-item.active {
   color: var(--brand-primary);
 }
 
@@ -323,8 +315,7 @@ p {
   cursor: pointer;
 }
 
-.navbar-section.is-sticky .mobile-menu-toggle,
-.navbar-section.navbar-solid .mobile-menu-toggle {
+.navbar-section.is-sticky .mobile-menu-toggle {
   color: var(--brand-secondary);
   border-color: rgba(4, 31, 62, 0.2);
 }

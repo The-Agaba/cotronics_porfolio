@@ -7,10 +7,9 @@ import { RippleButton } from './RippleButton';
 
 interface Props {
   bundle: SiteBundle;
-  solid?: boolean;
 }
 
-export const Navbar: React.FC<Props> = ({ bundle, solid = false }) => {
+export const Navbar: React.FC<Props> = ({ bundle }) => {
   const scrollY = useScrollPosition();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
@@ -21,10 +20,10 @@ export const Navbar: React.FC<Props> = ({ bundle, solid = false }) => {
   const ctaItem = bundle.navigation.find((n) => n.location === 'HEADER' && n.cta);
   const childrenOf = (id: number) => bundle.navigation.filter((n) => n.parentId === id);
 
-  const logoSrc = isSticky || solid ? bundle.branding.logoDarkUrl : bundle.branding.logoLightUrl;
+  const logoSrc = isSticky ? bundle.branding.logoDarkUrl : bundle.branding.logoLightUrl;
 
   return (
-    <header className={`navbar-section ${solid ? 'navbar-solid' : ''} ${isSticky ? 'is-sticky' : ''}`}>
+    <header className={`navbar-section ${isSticky ? 'is-sticky' : ''}`}>
       <div className="container">
         <div className="d-flex align-items-center justify-content-between">
           <HomeLogo src={logoSrc} name={bundle.company.shortName} height={48} onClick={() => setMobileOpen(false)} />

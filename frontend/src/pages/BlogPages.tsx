@@ -11,11 +11,7 @@ import { ParticlesBackground } from '../components/ParticlesBackground';
 import { BlogImage, blogPostHref } from '../components/BlogImage';
 import { ArticleControls } from '../components/ArticleControls';
 
-export const BlogPage: React.FC<{ bundle: SiteBundle; withSidebar?: boolean }> = ({ bundle, withSidebar = false }) => {
-  const [search, setSearch] = useState('');
-  const posts = bundle.blogPosts.filter((p) =>
-    !search.trim() ? true : p.title.toLowerCase().includes(search.toLowerCase()) || p.excerpt.toLowerCase().includes(search.toLowerCase())
-  );
+export const BlogPage: React.FC<{ bundle: SiteBundle }> = ({ bundle }) => {
 
   return (
     <>
@@ -25,10 +21,10 @@ export const BlogPage: React.FC<{ bundle: SiteBundle; withSidebar?: boolean }> =
         <ParticlesBackground id="tsparticles-blog-list" />
         <div className="container">
           <div className="row g-4">
-            <div className={withSidebar ? 'col-lg-8' : 'col-12'}>
+            <div className="col-12">
               <div className="row">
-                {posts.map((post) => (
-                  <div key={post.id} className={withSidebar ? 'col-md-6 mb-4' : 'col-lg-4 col-md-6 mb-4'}>
+                {bundle.blogPosts.map((post) => (
+                  <div key={post.id} className="col-lg-4 col-md-6 mb-4">
                     <div className="single-blog-item">
                       <BlogImage
                         imageUrl={post.coverMediaUrl || '/api/public/media/seed/hero-globe.png'}
@@ -47,28 +43,6 @@ export const BlogPage: React.FC<{ bundle: SiteBundle; withSidebar?: boolean }> =
                 ))}
               </div>
             </div>
-            {withSidebar && (
-              <div className="col-lg-4">
-                <div className="p-4 bg-grey rounded mb-4">
-                  <h3 className="h5 mb-3">Search Articles</h3>
-                  <input aria-label="Search articles"
-                    type="search"
-                    className="form-control"
-                    placeholder="Search..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </div>
-                <div className="p-4 bg-grey rounded">
-                  <h3 className="h5 mb-3">Categories</h3>
-                  <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
-                    {bundle.blogCategories.map((c) => (
-                      <li key={c.id} className="bg-white p-2 rounded">{c.name}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </section>

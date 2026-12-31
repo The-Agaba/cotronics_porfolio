@@ -2,7 +2,7 @@ import { ProblemNotice, Recovery, RetryPage } from './components/Recovery';
 import { LaunchReminder } from './components/Launch';
 import { UnsubscribePage } from './pages/UnsubscribePage';
 import React from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PublicMetadata } from './components/PublicMetadata';
 import { useSiteBundle } from './hooks/useSiteBundle';
@@ -53,6 +53,13 @@ const ScrollToRouteTarget: React.FC = () => {
 const PublicRoutes: React.FC = () => {
   const { data: bundle, isLoading, isError } = useSiteBundle();
 
+  const { pathname, search, hash } = useLocation();
+  const legacy = pathname.match(/^\/(home-[2-8]|blog-sidebar)\/?$/i);
+  if (legacy) {
+    const destination = legacy[1].toLowerCase() === 'blog-sidebar' ? '/blog' : '/';
+    return <Navigate replace to={{ pathname: destination, search, hash }} />;
+  }
+
   if (isLoading) return <Preloader pending />;
   if (isError || !bundle) return <RetryPage />;
 
@@ -69,14 +76,7 @@ function SitePages({bundle}:{bundle:import('./types/site').SiteBundle}) {
       <LaunchReminder />
       <Preloader logoUrl={bundle.branding.logoLightUrl} />
       <Routes>
-        <Route path="/" element={<HomePage bundle={bundle} variant={1} />} />
-        <Route path="/home-2" element={<HomePage bundle={bundle} variant={2} />} />
-        <Route path="/home-3" element={<HomePage bundle={bundle} variant={3} />} />
-        <Route path="/home-4" element={<HomePage bundle={bundle} variant={4} />} />
-        <Route path="/home-5" element={<HomePage bundle={bundle} variant={5} />} />
-        <Route path="/home-6" element={<HomePage bundle={bundle} variant={6} />} />
-        <Route path="/home-7" element={<HomePage bundle={bundle} variant={7} />} />
-        <Route path="/home-8" element={<HomePage bundle={bundle} variant={8} />} />
+        <Route path="/" element={<HomePage bundle={bundle} />} />
         <Route path="/about" element={<AboutPage bundle={bundle} />} />
         <Route path="/services" element={<ServicesPage bundle={bundle} />} />
         <Route path="/services/:slug" element={<ServiceDetailPage bundle={bundle} />} />
@@ -86,7 +86,6 @@ function SitePages({bundle}:{bundle:import('./types/site').SiteBundle}) {
         <Route path="/pricing" element={<PricingPage bundle={bundle} />} />
         <Route path="/faq" element={<FaqPage bundle={bundle} />} />
         <Route path="/blog" element={<BlogPage bundle={bundle} />} />
-        <Route path="/blog-sidebar" element={<BlogPage bundle={bundle} withSidebar />} />
         <Route path="/blog/:slug" element={<BlogDetailPage bundle={bundle} />} />
         <Route path="/contact" element={<ContactPage bundle={bundle} />} />
         <Route path="/coming-soon" element={<ComingSoonPage bundle={bundle} />} />

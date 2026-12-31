@@ -12,6 +12,8 @@ if (process.env.VERCEL === '1' || configured || process.argv.includes('--vercel'
   console.info(configured ? 'BACKEND_URL detected. Using configured proxy.' : 'BACKEND_URL missing. Using the default proxy.');
   const output = '.vercel/output';
   const routes = [
+    { src: '^/home-[2-8]/?$', status: 308, headers: { Location: '/' } },
+    { src: '^/blog-sidebar/?$', status: 308, headers: { Location: '/blog' } },
     { src: '^/$', headers: { 'X-Cotronics-Backend-Source': source }, continue: true },
     { src: '^/api/(.*)$', dest: backend.origin + '/api/$1' },
     { src: '^/(robots[.]txt|sitemap[.]xml)$', dest: backend.origin + '/api/public/$1' },
