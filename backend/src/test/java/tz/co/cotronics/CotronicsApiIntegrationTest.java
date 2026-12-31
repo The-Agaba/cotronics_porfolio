@@ -494,7 +494,7 @@ class CotronicsApiIntegrationTest {
     @Test
     @WithMockUser(roles="EDITOR")
     void portraitsAreSelectableByIdButExcludedFromGalleryAndSearch() throws Exception {
-        var id = db.queryForObject("select photo_id from testimonials where author_name='Nancy Kyuki' and not is_approved", Long.class);
+        var id = db.queryForObject("select photo_id from testimonials where author_name='Nancy Kyuki' and is_approved", Long.class);
         mockMvc.perform(get("/api/admin/media/"+id)).andExpect(status().isOk())
             .andExpect(jsonPath("$.portrait").value(true));
         mockMvc.perform(get("/api/admin/media").param("q","nancy-kyuki"))
@@ -503,6 +503,7 @@ class CotronicsApiIntegrationTest {
             .andExpect(jsonPath("$.items[?(@.portrait == true)]").isEmpty());
         mockMvc.perform(get("/api/public/site-bundle"))
             .andExpect(jsonPath("$.contact.phone").value("0746946232"))
-            .andExpect(jsonPath("$.testimonials[?(@.authorName == 'Nancy Kyuki')]").isEmpty());
+            .andExpect(jsonPath("$.testimonials[?(@.authorName == 'Nancy Kyuki')]").isNotEmpty())
+            .andExpect(jsonPath("$.testimonials[?(@.authorName == 'Enjoy Mugisha')]").isNotEmpty());
     }
 }

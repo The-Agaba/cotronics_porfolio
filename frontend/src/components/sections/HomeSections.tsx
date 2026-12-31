@@ -256,11 +256,11 @@ export const TestimonialsSection: React.FC<{ bundle: SiteBundle; section?: PageS
         <PeopleCarousel kind="testimonials">
           {bundle.testimonials.map((t) => (
               <div key={t.id} className="single-testimonial">
-                <div className="rating-stars">
+                {t.rating > 0 && <div className="rating-stars">
                   {Array.from({ length: t.rating }).map((_, idx) => (
                     <i key={idx} className="bi bi-star-fill mx-1" />
                   ))}
-                </div>
+                </div>}
                 <p className="fst-italic">"{t.quote}"</p>
                 <Portrait src={t.photoUrl} alt={t.authorName} className="avatar" />
                 <h3 className="h5 mb-0">{t.authorName}</h3>
