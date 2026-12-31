@@ -256,9 +256,9 @@ export const TestimonialsSection: React.FC<{ bundle: SiteBundle; section?: PageS
         <PeopleCarousel kind="testimonials">
           {bundle.testimonials.map((t) => (
               <div key={t.id} className="single-testimonial">
-                {t.rating > 0 && <div className="rating-stars">
+                {t.rating > 0 && <div className="rating-stars" role="img" aria-label={`${t.rating} out of 5 stars`}>
                   {Array.from({ length: t.rating }).map((_, idx) => (
-                    <i key={idx} className="bi bi-star-fill mx-1" />
+                    <i key={idx} className="bi bi-star-fill mx-1" aria-hidden="true" />
                   ))}
                 </div>}
                 <p className="fst-italic">"{t.quote}"</p>

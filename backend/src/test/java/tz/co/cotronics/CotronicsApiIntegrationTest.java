@@ -503,7 +503,7 @@ class CotronicsApiIntegrationTest {
             .andExpect(jsonPath("$.items[?(@.portrait == true)]").isEmpty());
         mockMvc.perform(get("/api/public/site-bundle"))
             .andExpect(jsonPath("$.contact.phone").value("0746946232"))
-            .andExpect(jsonPath("$.testimonials[?(@.authorName == 'Nancy Kyuki')]").isNotEmpty())
-            .andExpect(jsonPath("$.testimonials[?(@.authorName == 'Enjoy Mugisha')]").isNotEmpty());
+            .andExpect(jsonPath("$.testimonials[?(@.authorName == 'Nancy Kyuki' && @.rating == 5)]").isNotEmpty())
+            .andExpect(jsonPath("$.testimonials[?(@.authorName == 'Enjoy Mugisha' && @.rating == 5)]").isNotEmpty());
     }
 }
