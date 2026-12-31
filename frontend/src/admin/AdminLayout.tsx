@@ -12,31 +12,31 @@ export interface AdminUserSession {
 }
 
 const NAV_LINKS: Array<{ to: string; label: string; icon: string; roles: AdminUserSession['role'][] }> = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: 'bi-speedometer2', roles: ['SUPER_ADMIN', 'EDITOR', 'VIEWER'] },
-  { to: '/admin/account', label: 'My account', icon:'bi-person-gear', roles:['SUPER_ADMIN','EDITOR','VIEWER'] },
-  { to: '/admin/logs', label: 'Logs', icon:'bi-journal-check', roles:['SUPER_ADMIN'] },
-  { to: '/admin/company', label: 'Company & Branding', icon: 'bi-building', roles: ['SUPER_ADMIN'] },
-  { to: '/admin/contact', label: 'Contact & Social', icon: 'bi-telephone', roles: ['SUPER_ADMIN'] },
-  { to: '/admin/navigation', label: 'Navigation & Sections', icon: 'bi-list-nested', roles: ['SUPER_ADMIN'] },
-  { to: '/admin/services', label: 'Services', icon: 'bi-cpu', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/portfolio', label: 'Portfolio', icon: 'bi-briefcase', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/pricing', label: 'Pricing (TZS)', icon: 'bi-tags', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/team', label: 'Team Members', icon: 'bi-people', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/testimonials', label: 'Testimonials', icon: 'bi-chat-quote', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/partners', label: 'Partners', icon: 'bi-buildings', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/blog', label: 'Blog Posts', icon: 'bi-journal-text', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/faqs', label: 'FAQs', icon: 'bi-question-circle', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/launch', label: 'Coming soon', icon: 'bi-calendar-event', roles: ['SUPER_ADMIN','EDITOR'] },
-  { to: '/admin/newsletter', label: 'Newsletter', icon: 'bi-envelope-paper', roles: ['SUPER_ADMIN','EDITOR'] },
-  { to: '/admin/inbox', label: 'Messages', icon: 'bi-envelope', roles: ['SUPER_ADMIN', 'EDITOR', 'VIEWER'] },
-  { to: '/admin/media', label: 'Media Library', icon: 'bi-images', roles: ['SUPER_ADMIN', 'EDITOR'] },
-  { to: '/admin/settings', label: 'Site settings, legal & users', icon: 'bi-shield-lock', roles: ['SUPER_ADMIN'] },
+  { to: '/workspace/dashboard', label: 'Dashboard', icon: 'bi-speedometer2', roles: ['SUPER_ADMIN', 'EDITOR', 'VIEWER'] },
+  { to: '/workspace/account', label: 'My account', icon:'bi-person-gear', roles:['SUPER_ADMIN','EDITOR','VIEWER'] },
+  { to: '/workspace/logs', label: 'Logs', icon:'bi-journal-check', roles:['SUPER_ADMIN'] },
+  { to: '/workspace/company', label: 'Company & Branding', icon: 'bi-building', roles: ['SUPER_ADMIN'] },
+  { to: '/workspace/contact', label: 'Contact & Social', icon: 'bi-telephone', roles: ['SUPER_ADMIN'] },
+  { to: '/workspace/navigation', label: 'Navigation & Sections', icon: 'bi-list-nested', roles: ['SUPER_ADMIN'] },
+  { to: '/workspace/services', label: 'Services', icon: 'bi-cpu', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/workspace/portfolio', label: 'Portfolio', icon: 'bi-briefcase', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/workspace/pricing', label: 'Pricing (TZS)', icon: 'bi-tags', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/workspace/team', label: 'Team Members', icon: 'bi-people', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/workspace/testimonials', label: 'Testimonials', icon: 'bi-chat-quote', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/workspace/partners', label: 'Partners', icon: 'bi-buildings', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/workspace/blog', label: 'Blog Posts', icon: 'bi-journal-text', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/workspace/faqs', label: 'FAQs', icon: 'bi-question-circle', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/workspace/launch', label: 'Coming soon', icon: 'bi-calendar-event', roles: ['SUPER_ADMIN','EDITOR'] },
+  { to: '/workspace/newsletter', label: 'Newsletter', icon: 'bi-envelope-paper', roles: ['SUPER_ADMIN','EDITOR'] },
+  { to: '/workspace/inbox', label: 'Messages', icon: 'bi-envelope', roles: ['SUPER_ADMIN', 'EDITOR', 'VIEWER'] },
+  { to: '/workspace/media', label: 'Media Library', icon: 'bi-images', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/workspace/settings', label: 'Site settings, legal & users', icon: 'bi-shield-lock', roles: ['SUPER_ADMIN'] },
 ];
 
 export const AdminRoleGate: React.FC<{ roles: AdminUserSession['role'][]; children: React.ReactNode }> = ({ roles, children }) => {
   const user = useOutletContext<AdminUserSession>();
   if (!roles.includes(user.role)) {
-    return <Navigate to="/admin/dashboard" replace state={{ message: 'You do not have access to that section.' }} />;
+    return <Navigate to="/workspace/dashboard" replace state={{ message: 'You do not have access to that section.' }} />;
   }
   return <>{children}</>;
 };
@@ -64,17 +64,18 @@ export const AdminLayout: React.FC = () => {
     retry: false,
   });
 
+  useWorkspaceTimeout(!!user);
   if (isLoading) {
     return <div className="min-vh-100 d-flex align-items-center justify-content-center">Checking session...</div>;
   }
   if (isError || !user) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/workspace/login" replace />;
   }
 
   const handleLogout = async () => {
     await apiFetch('/api/auth/logout', { method: 'POST' });
     qc.clear();
-    navigate('/admin/login', { replace: true });
+    navigate('/workspace/login', { replace: true });
   };
 
   return (
@@ -114,7 +115,7 @@ export const AdminLayout: React.FC = () => {
           <div className="fw-bold">{user.fullName}</div>
           <div className="text-white-50 mb-2">{user.role}</div>
           <div className="d-flex gap-2">
-            <a href={user.role==='VIEWER'?'/':'/admin/preview/'} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-light flex-grow-1">
+            <a href={user.role==='VIEWER'?'/':'/workspace/preview/'} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-light flex-grow-1">
               View Site
             </a>
             <button type="button" onClick={handleLogout} className="btn btn-sm btn-danger">
@@ -130,3 +131,4 @@ export const AdminLayout: React.FC = () => {
     </div>
   );
 };
+import { useWorkspaceTimeout } from './useWorkspaceTimeout';

@@ -26,7 +26,7 @@ export function Account() {
   }
   return <section style={{maxWidth:560}} className="mx-auto">
     <h2>My account</h2><p className="text-break">{user.email}</p>
-    {step==='done' ? <div className="alert alert-success" role="status">Your {mode} has been changed. <a href="/admin/login">Sign in again</a></div> :
+    {step==='done' ? <div className="alert alert-success" role="status">Your {mode} has been changed. <a href="/workspace/login">Sign in again</a></div> :
     <div className="card border-0 shadow-sm p-4">
       <div className="btn-group mb-4">{(['email','password'] as const).map(m=>
         <button key={m} className={'btn '+(mode===m?'btn-dark':'btn-outline-dark')} aria-pressed={mode===m} disabled={busy}

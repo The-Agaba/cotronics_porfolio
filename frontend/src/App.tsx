@@ -15,7 +15,7 @@ import { BlogDetailPage, BlogPage } from './pages/BlogPages';
 import { ComingSoonPage, ContactPage, FaqPage, LegalPage, NotFoundPage, PricingPage, TeamPage } from './pages/SecondaryPages';
 const AdminRoutes = React.lazy(() => import('./admin/AdminRoutes'));
 const StaffPreview = React.lazy(() => import('./admin/StaffPreview'));
-const preview = /^\/admin\/preview(?:\/|$)/.test(window.location.pathname);
+const preview = /^\/workspace\/preview(?:\/|$)/.test(window.location.pathname);
 
 const queryClient = new QueryClient();
 
@@ -103,11 +103,11 @@ export const App: React.FC = () => (
   <QueryClientProvider client={queryClient}>
     <Recovery>
     <ProblemNotice />
-    <BrowserRouter basename={preview?'/admin/preview':'/'}>
+    <BrowserRouter basename={preview?'/workspace/preview':'/'}>
       <ScrollToRouteTarget />
       <Routes>
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
-        <Route path="/admin/*" element={
+        <Route path="/workspace/*" element={
           <React.Suspense fallback={<Preloader pending />}>
             <AdminRoutes />
           </React.Suspense>

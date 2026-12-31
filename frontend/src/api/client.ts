@@ -29,6 +29,9 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     throw new Error(msg);
   }
   if (!res.ok) {
+    if (res.status === 401 && url.startsWith('/api/admin/') && location.pathname.startsWith('/workspace/')) {
+      location.replace('/workspace/login?expired=1');
+    }
     let msg = res.status === 413 ? 'Choose a smaller file and try again.' :
       res.status === 429 ? 'Please wait a minute before trying again.' :
       res.status === 403 ? 'You do not have access. Sign in again if your session expired.' :

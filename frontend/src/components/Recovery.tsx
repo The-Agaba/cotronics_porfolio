@@ -4,7 +4,7 @@ let lastReport = 0;
 export function reportIssue(problem: 'RENDER'|'CONNECTION'|'RESPONSE'|'SCRIPT'|'IMAGE') {
   if (Date.now()-lastReport < 5000) return;
   lastReport = Date.now();
-  const path = location.pathname.split('/')[1] || 'home';
+  const path = location.pathname.split('/')[1] === 'workspace' ? 'admin' : location.pathname.split('/')[1] || 'home';
   const area = path === 'coming-soon' ? 'LAUNCH' :
     ['home','blog','team','portfolio','services','contact','admin'].includes(path) ? path.toUpperCase() : 'OTHER';
   fetch('/api/public/issues', { method:'POST', headers:{'Content-Type':'application/json'},

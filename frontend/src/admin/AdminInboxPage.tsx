@@ -34,7 +34,7 @@ export const AdminInboxPage: React.FC = () => {
         <h2>Messages</h2>
         <div className="d-flex gap-2">
           <a href="/api/admin/inquiries/export" className="btn btn-sm btn-outline-dark">Export Inquiries CSV</a>
-          {canReview ? <Link to="/admin/newsletter" className="btn btn-sm btn-outline-dark">Manage newsletter</Link> :
+          {canReview ? <Link to="/workspace/newsletter" className="btn btn-sm btn-outline-dark">Manage newsletter</Link> :
             <a href="/api/admin/newsletter/export" className="btn btn-sm btn-outline-dark">Export Subscribers CSV</a>}
         </div>
       </div>

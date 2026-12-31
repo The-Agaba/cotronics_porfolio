@@ -130,7 +130,7 @@ export const AdminSettingsUsersPage: React.FC = () => {
       )}
 
       <LegalEditor />
-      <a href="/admin/account">Manage your email and password</a>
+      <a href="/workspace/account">Manage your email and password</a>
 
       <AdminToast message={feedback?.message || null} tone={feedback?.tone} onClose={() => setFeedback(null)} />
       <AdminConfirmDialog

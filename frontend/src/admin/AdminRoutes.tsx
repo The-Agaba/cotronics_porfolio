@@ -22,7 +22,7 @@ export default function AdminRoutes() {
     <Routes>
       <Route path="login" element={<AdminLoginPage />} />
       <Route path="/" element={<AdminLayout />}>
-        <Route index element={<Navigate to="/admin/dashboard" replace />} />
+        <Route index element={<Navigate to="/workspace/dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="account" element={<Account />} />
         <Route path="logs" element={<AdminRoleGate roles={['SUPER_ADMIN']}><Logs /></AdminRoleGate>} />
@@ -168,7 +168,7 @@ export default function AdminRoutes() {
         <Route path="media" element={<AdminMediaPage />} />
         <Route path="settings" element={<AdminRoleGate roles={['SUPER_ADMIN']}><AdminSettingsUsersPage /></AdminRoleGate>} />
       </Route>
-      <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/workspace/dashboard" replace />} />
     </Routes>
   );
 }

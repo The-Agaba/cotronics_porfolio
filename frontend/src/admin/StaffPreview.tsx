@@ -6,6 +6,7 @@ import { ArticleActions } from '../components/ArticleControls';
 import type { BlogPost, SiteBundle } from '../types/site';
 import { AdminConfirmDialog, AdminToast } from './AdminFeedback';
 import { Preloader } from '../components/Preloader';
+import { useWorkspaceTimeout } from './useWorkspaceTimeout';
 
 export default function StaffPreview({bundle,children}:{
   bundle:SiteBundle; children:(site:SiteBundle)=>React.ReactNode;
@@ -20,6 +21,7 @@ export default function StaffPreview({bundle,children}:{
     queryKey:['private-drafts'], retry:false, gcTime:0, refetchOnWindowFocus:'always', refetchInterval:30000,
     queryFn:()=>apiFetch<BlogPost[]>('/api/admin/preview/drafts',{cache:'no-store'}),
   });
+  useWorkspaceTimeout(!!data);
   useEffect(()=>{
     document.title='Staff preview | CO-TRONICS';
     const robots = document.querySelector('meta[name="robots"]') || document.createElement('meta');
@@ -48,7 +50,7 @@ export default function StaffPreview({bundle,children}:{
   if (isError || !data) return <main className="p-4 text-center">
     <h1 className="h4">Staff preview unavailable</h1>
     <p>Sign in with an editor or super admin account to see drafts.</p>
-    <a className="btn btn-danger me-2" href="/admin/login">Sign in</a><a className="btn btn-light" href="/">Public site</a>
+    <a className="btn btn-danger me-2" href="/workspace/login">Sign in</a><a className="btn btn-light" href="/">Public site</a>
   </main>;
   const published = new Set(bundle.blogPosts.map(p=>p.id));
   const drafts = data.filter(post=>!published.has(post.id));

@@ -17,7 +17,8 @@ export const AdminLoginPage: React.FC = () => {
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [recoveryLoading, setRecoveryLoading] = useState(false);
   const codeRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    new URLSearchParams(window.location.search).has('expired') ? 'Your session expired. Sign in again to continue.' : null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -41,7 +42,7 @@ export const AdminLoginPage: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
-      navigate('/admin/dashboard', { replace: true });
+      navigate('/workspace/dashboard', { replace: true });
     } catch (err: any) {
       setError(err.message || 'Invalid credentials');
     } finally {
@@ -115,7 +116,7 @@ export const AdminLoginPage: React.FC = () => {
                 className="form-control"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@co-tronicstechnology.co.tz"
+                placeholder="Your work email"
               />
             </div>
             <div>

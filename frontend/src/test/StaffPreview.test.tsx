@@ -15,7 +15,7 @@ function renderPreview() {
   const client = new QueryClient();
   const site = {blogPosts:[published]} as SiteBundle;
   client.setQueryData(['site-bundle'],site);
-  render(<MemoryRouter initialEntries={['/admin/preview/blog']} basename="/admin/preview">
+  render(<MemoryRouter initialEntries={['/workspace/preview/blog']} basename="/workspace/preview">
     <QueryClientProvider client={client}>
       <StaffPreview bundle={site}>
         {preview=>preview.blogPosts.map(p=><ArticleControls key={p.id} post={p}/>)}
