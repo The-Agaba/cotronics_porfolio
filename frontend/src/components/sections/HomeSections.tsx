@@ -261,7 +261,7 @@ export const TestimonialsSection: React.FC<{ bundle: SiteBundle; section?: PageS
                     <i key={idx} className="bi bi-star-fill mx-1" aria-hidden="true" />
                   ))}
                 </div>}
-                <p className="fst-italic">"{t.quote}"</p>
+                <p className="fst-italic">{t.quote}</p>
                 <Portrait src={t.photoUrl} alt={t.authorName} className="avatar" />
                 <h3 className="h5 mb-0">{t.authorName}</h3>
                 <span className="small text-muted">{[t.role, t.company].filter(Boolean).join(' • ')}</span>
