@@ -1,3 +1,4 @@
+import { ImageUpload } from './ImageUpload';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
@@ -18,13 +19,14 @@ export function BrandFields({form, update}:{form:Record<string,any>;update:(valu
   return <>
     {Object.entries(labels).map(([key,label])=>{
       const image=images.find(i=>i.id===form[key]);
-      return <label className="col-md-4" key={key}>{label}
+      return <div className="col-md-4" key={key}><label className="w-100">{label}
         <select className="form-select my-2" value={form[key]||''} onChange={e=>update({...form,[key]:Number(e.target.value)})}>
           {!image && <option value={form[key]||''}>Current image</option>}
           {images.map(i=><option value={i.id} key={i.id}>{i.originalFilename}</option>)}
-        </select>
+        </select></label>
+        <ImageUpload label={label} onSelect={asset => update({...form,[key]:asset.id})} />
         {image && <MediaImage src={image.publicUrl} alt={label} className={'p-2 rounded '+(key==='logoLightId'?'bg-dark':'bg-light')} style={{height:68,maxWidth:'100%',objectFit:'contain'}} />}
-      </label>;
+      </div>;
     })}
     <div className="col-12"><h4 className="h6">Banner gradient</h4>
       <div className="rounded p-4 text-white fw-bold mb-3" style={{background:gradient(angle)}}>Cotronics</div>

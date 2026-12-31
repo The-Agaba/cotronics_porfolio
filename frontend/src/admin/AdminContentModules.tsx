@@ -1,3 +1,4 @@
+import { ImageUpload } from './ImageUpload';
 import { numberForEdit } from './WhatsAppNumber';
 import { TeamProfileFields } from './TeamProfileFields';
 import { MediaImage } from '../components/MediaImage';
@@ -67,7 +68,15 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
   });
 
   const items: any[] = paginated ? data?.items || [] : data || [];
-  const mediaItems: any[] = mediaData?.items || [];
+  const library: any[] = mediaData?.items || [];
+  const selectedId = editing?.photoId || editing?.coverMediaId || editing?.mediaId;
+  const {data: selected} = useQuery({
+    queryKey: ['selected-media',selectedId],
+    enabled: !!selectedId && !library.some(m => m.id === selectedId),
+    queryFn: () => apiFetch<any>('/api/admin/media/' + selectedId),
+    retry: false,
+  });
+  const mediaItems = selected && !library.some(m => m.id === selected.id) ? [selected, ...library] : library;
 
   const parseSocialLinks = (value: string) => {
     try {
@@ -150,13 +159,15 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
       </div>
 
       {editing && (
-        <form id="content-editor" onSubmit={e=>{
+        <form key={editing.id ?? 'new'} id="content-editor" onSubmit={e=>{
           e.preventDefault();
           if(endpoint.endsWith('/blog') && editing.status==='PUBLISHED' && !editing.originalDate) setPublish(true);
           else void save();
         }} className="card border-0 shadow-sm p-4 mb-4">
           <h3 className="h5 mb-3">{editing.id ? 'Edit Item' : 'Create Item'}</h3>
           <fieldset disabled={saving}>
+            {endpoint.endsWith('/testimonials') && !editing.approved &&
+              <p className="alert alert-light border">Unpublished draft. Confirm the wording, photo and rating with the customer before making this visible.</p>}
             {endpoint.endsWith('/blog') && <label className="w-100 mb-3">Category
               <select className="form-select" value={editing.categoryId||''} onChange={e=>setEditing({...editing,categoryId:Number(e.target.value)||null})}>
                 <option value="">General</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
@@ -183,10 +194,12 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
                     <>
                       <select id={f.key} required={f.required} className="form-select" value={editing[f.key] ?? ''} onChange={(e) => setEditing({ ...editing, [f.key]: e.target.value ? Number(e.target.value) : null })}>
                         <option value="">Choose an image</option>
-                        {mediaItems.map((media) => <option key={media.id} value={media.id}>{media.originalFilename}</option>)}
+                        {mediaItems.map((media: any) => <option key={media.id} value={media.id}>{media.originalFilename}</option>)}
                       </select>
-                      {editing[f.key] && mediaItems.find((media) => media.id === editing[f.key])?.publicUrl && (
-                        f.key === 'photoId' ? <div style={{ width: 80 }}><Portrait src={mediaItems.find(m => m.id === editing[f.key])?.publicUrl} alt="Selected portrait" /></div> : <MediaImage sizes="96px" src={mediaItems.find((media) => media.id === editing[f.key]).publicUrl} alt="Selected preview" className="mt-2 rounded" style={{ width: 96, height: 64, objectFit: 'cover' }} />
+                      <ImageUpload label={f.label} portrait={f.key === 'photoId'}
+                        onSelect={asset => setEditing({ ...editing, [f.key]: asset.id })} />
+                      {editing[f.key] && mediaItems.find((media: any) => media.id === editing[f.key])?.publicUrl && (
+                        f.key === 'photoId' ? <div style={{ width: 80 }}><Portrait src={mediaItems.find((m: any) => m.id === editing[f.key])?.publicUrl} alt="Selected portrait" /></div> : <MediaImage sizes="96px" src={mediaItems.find((media: any) => media.id === editing[f.key]).publicUrl} alt="Selected preview" className="mt-2 rounded" style={{ width: 96, height: 64, objectFit: 'cover' }} />
                       )}
                     </>
                   ) : f.type === 'select' ? (
@@ -227,9 +240,9 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
                   {tableFields.map((f) => (
                     <td data-label={f.label} key={f.key} className="small">{String(item[f.key] ?? '')}</td>
                   ))}
-                  <td className="table-actions text-end">
-                    <button type="button" className="btn btn-sm btn-outline-primary me-2" onClick={() => openEditor(item)}>Edit</button>
-                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setPendingDelete(item.id)}>Delete</button>
+                  <td className="table-actions text-end"><div className="row-tools">
+                    <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => openEditor(item)}>Edit</button>
+                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setPendingDelete(item.id)}>Delete</button></div>
                   </td>
                 </tr>
               ))}

@@ -254,3 +254,17 @@
   .admin-confirm-dialog { width: 100%; padding: 18px; }
   .admin-confirm-dialog .btn { min-height: 46px; flex: 1; }
 }
+
+.inline-upload { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0; }
+.inline-upload small { color:#475569; }
+.admin-shell .row-tools { display:flex; gap:8px; width:100%; justify-content:flex-end; }
+.admin-shell .row-tools .btn { min-width:68px; }
+@media (min-width:992px) {
+  .admin-shell .table :is(td,th) { vertical-align:middle; }
+  .admin-shell .table td:is([data-actions],.table-actions) { width:1%; white-space:nowrap; }
+  .admin-shell .table td:is([data-actions],.table-actions) > .btn + .btn { margin-left:6px; }
+  .admin-shell .records-panel td[data-label] { overflow-wrap:break-word; }
+  .admin-shell .records-panel td:is([data-label="Full Name"],[data-label="Role"],[data-label="Client Name"]) { width:18%; min-width:8rem; }
+  .admin-shell .records-panel th { white-space:nowrap; }
+  .admin-shell .records-panel td[data-label="Bio"] { overflow-wrap:anywhere; }
+}

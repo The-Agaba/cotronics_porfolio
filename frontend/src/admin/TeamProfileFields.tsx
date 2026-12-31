@@ -1,3 +1,4 @@
+import { ImageUpload } from './ImageUpload';
 import React from 'react';
 import { Portrait } from '../components/Portrait';
 import { WhatsAppNumber } from './WhatsAppNumber';
@@ -15,7 +16,7 @@ type Props = {
 export function TeamProfileFields({media, photoId, links, onPhoto, onLinks}: Props) {
   return <div className="team-editor">
     <div className="team-fields">
-      <div className="team-picture">
+      <div><div className="team-picture">
         <Portrait src={media.find(m => m.id === photoId)?.publicUrl} alt="Profile preview" />
         <label>Profile photo
           <select className="form-select" value={photoId ?? ''} onChange={e => onPhoto(Number(e.target.value) || null)}>
@@ -24,6 +25,8 @@ export function TeamProfileFields({media, photoId, links, onPhoto, onLinks}: Pro
               <option key={m.id} value={m.id}>{/placeholder-team/i.test(m.originalFilename) ? 'Team silhouette' : m.originalFilename}</option>)}
           </select>
         </label>
+      </div>
+      <ImageUpload portrait label="profile photo" onSelect={asset => onPhoto(asset.id)} />
       </div>
       <label><span><i className="bi bi-whatsapp" /> WhatsApp number <small>Required</small></span>
         <WhatsAppNumber id="team-phone" value={links.whatsapp} onChange={whatsapp => onLinks({...links, whatsapp})} />

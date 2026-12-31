@@ -8,7 +8,7 @@ import tz.co.cotronics.entity.MediaAsset;
 import java.util.Optional;
 
 public interface MediaAssetRepository extends JpaRepository<MediaAsset, Long> {
-    Page<MediaAsset> findByDeletedAtIsNullAndOriginalFilenameContainingIgnoreCaseOrderByCreatedAtDesc(String q, Pageable pageable);
-    Page<MediaAsset> findByDeletedAtIsNullOrderByCreatedAtDesc(Pageable pageable);
+    Page<MediaAsset> findByDeletedAtIsNullAndPortraitFalseAndOriginalFilenameContainingIgnoreCaseOrderByCreatedAtDesc(String q, Pageable pageable);
+    Page<MediaAsset> findByDeletedAtIsNullAndPortraitFalseOrderByCreatedAtDesc(Pageable pageable);
     Optional<MediaAsset> findByIdAndDeletedAtIsNull(Long id);
 }

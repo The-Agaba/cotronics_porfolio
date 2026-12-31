@@ -39,14 +39,22 @@ public class AdminMediaController {
                                          @RequestParam(defaultValue = "24") int size) {
         var pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
         Page<MediaAsset> result = (q != null && !q.isBlank())
-            ? mediaRepo.findByDeletedAtIsNullAndOriginalFilenameContainingIgnoreCaseOrderByCreatedAtDesc(q.trim(), pageable)
-            : mediaRepo.findByDeletedAtIsNullOrderByCreatedAtDesc(pageable);
+            ? mediaRepo.findByDeletedAtIsNullAndPortraitFalseAndOriginalFilenameContainingIgnoreCaseOrderByCreatedAtDesc(q.trim(), pageable)
+            : mediaRepo.findByDeletedAtIsNullAndPortraitFalseOrderByCreatedAtDesc(pageable);
         return new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
+    public MediaAsset selected(@PathVariable Long id) {
+        return mediaRepo.findByIdAndDeletedAtIsNull(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Image not found"));
     }
 
     @PostMapping("/upload")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
     public MediaAsset upload(@RequestParam("file") MultipartFile file,
+                             @RequestParam(defaultValue = "false") boolean portrait,
                              @RequestParam(required = false) MultipartFile small,
                              @RequestParam(required = false) MultipartFile large,
                              @RequestParam(defaultValue = "0") int width,
@@ -61,6 +69,7 @@ public class AdminMediaController {
         asset.setSizeBytes(stored.sizeBytes());
         asset.setAltText(altText);
         asset.setPlaceholder(false);
+        asset.setPortrait(portrait);
         MediaAsset saved = mediaRepo.save(asset);
         auditService.log("UPLOAD", "MediaAsset", String.valueOf(saved.getId()), "{\"filename\":\"" + saved.getOriginalFilename() + "\"}");
         return saved;

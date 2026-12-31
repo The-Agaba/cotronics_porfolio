@@ -44,7 +44,7 @@ public class AdminDashboardController {
         stats.put("unreadInquiries", inquiryRepo.countByReadFalse());
         stats.put("totalInquiries", inquiryRepo.count());
         stats.put("activeSubscribers", newsletterRepo.countByActiveTrue());
-        stats.put("mediaCount", mediaRepo.findByDeletedAtIsNullOrderByCreatedAtDesc(PageRequest.of(0, 1)).getTotalElements());
+        stats.put("mediaCount", mediaRepo.findByDeletedAtIsNullAndPortraitFalseOrderByCreatedAtDesc(PageRequest.of(0, 1)).getTotalElements());
         return stats;
     }
 }

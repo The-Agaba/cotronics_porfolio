@@ -15,6 +15,9 @@ public class MediaAsset extends BaseTimestampEntity {
     @Column(name = "mime_type", nullable = false) private String mimeType;
     @Column(name = "size_bytes", nullable = false) private long sizeBytes;
     @Column(name = "alt_text") private String altText = "";
+    @Column(nullable = false) private boolean portrait;
+    public void setPortrait(boolean portrait) { this.portrait = portrait; }
+    public boolean isPortrait() { return portrait; }
     private Integer width;
     private Integer height;
     @Column(name = "is_placeholder", nullable = false) private boolean placeholder;
