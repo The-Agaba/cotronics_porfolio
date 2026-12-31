@@ -20,7 +20,7 @@ public class WebsitePreview {
     private static final int MAX_HEAD_BYTES = 256 * 1024;
     private final Semaphore slots = new Semaphore(4);
 
-    static URI website(String value) {
+    public static URI website(String value) {
         try {
             if (value != null && value.length() <= 500) return publicLink(URI.create(value.trim()));
         } catch (IllegalArgumentException ignored) {

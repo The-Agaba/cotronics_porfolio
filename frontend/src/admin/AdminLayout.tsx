@@ -23,6 +23,7 @@ const NAV_LINKS: Array<{ to: string; label: string; icon: string; roles: AdminUs
   { to: '/admin/pricing', label: 'Pricing (TZS)', icon: 'bi-tags', roles: ['SUPER_ADMIN', 'EDITOR'] },
   { to: '/admin/team', label: 'Team Members', icon: 'bi-people', roles: ['SUPER_ADMIN', 'EDITOR'] },
   { to: '/admin/testimonials', label: 'Testimonials', icon: 'bi-chat-quote', roles: ['SUPER_ADMIN', 'EDITOR'] },
+  { to: '/admin/partners', label: 'Partners', icon: 'bi-buildings', roles: ['SUPER_ADMIN', 'EDITOR'] },
   { to: '/admin/blog', label: 'Blog Posts', icon: 'bi-journal-text', roles: ['SUPER_ADMIN', 'EDITOR'] },
   { to: '/admin/faqs', label: 'FAQs', icon: 'bi-question-circle', roles: ['SUPER_ADMIN', 'EDITOR'] },
   { to: '/admin/launch', label: 'Coming soon', icon: 'bi-calendar-event', roles: ['SUPER_ADMIN','EDITOR'] },

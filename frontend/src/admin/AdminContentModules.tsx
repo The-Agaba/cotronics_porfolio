@@ -69,7 +69,7 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
 
   const items: any[] = paginated ? data?.items || [] : data || [];
   const library: any[] = mediaData?.items || [];
-  const selectedId = editing?.photoId || editing?.coverMediaId || editing?.mediaId;
+  const selectedId = editing?.photoId || editing?.coverMediaId || editing?.mediaId || editing?.logoId;
   const {data: selected} = useQuery({
     queryKey: ['selected-media',selectedId],
     enabled: !!selectedId && !library.some(m => m.id === selectedId),
@@ -103,6 +103,7 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
     try {
       setSaving(true);
       const {originalDate, progress, ...payload} = editing;
+      if (endpoint.endsWith('/partners')) payload.visible = String(payload.visible) === 'true';
       if (portfolio && !payload.completedDate) payload.completedDate = progress || 'Ongoing';
       if (portfolio && editing.projectType === 'PRODUCT') payload.liveUrl = null;
       if (endpoint.endsWith('/blog')) {
@@ -142,7 +143,7 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
 
   const tableFields = portfolio
     ? [{ key: 'title', label: 'Project' }, { key:'sortOrder', label:'Order' }, { key: 'projectType', label: 'Type' }, { key: 'status', label: 'Status' }]
-    : fields.filter((field) => !['slug', 'iconClass', 'photoId'].includes(field.key)).slice(0, 3);
+    : fields.filter((field) => !['slug', 'iconClass', 'photoId', 'logoId'].includes(field.key)).slice(0, 3);
 
   return (
     <div>
@@ -181,7 +182,14 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
                   {f.key === 'completedDate' && !editing.completedDate && <select className="form-select mb-2" aria-label="Project progress" value={editing.progress||'Ongoing'} onChange={e=>setEditing({...editing,progress:e.target.value})}>
                     {Array.from(new Set(['Ongoing','In Development','Prototype','Completed',editing.progress])).filter(Boolean).map(p=><option key={p}>{p}</option>)}
                   </select>}
-                  {f.type === 'icon' ? (
+                  {f.key === 'websiteUrl' && endpoint.endsWith('/partners') ? (
+                    <>
+                      <input id={f.key} className="form-control" type="url" inputMode="url" required maxLength={300}
+                        pattern="https?://.+" placeholder="https://example.com" aria-describedby="partner-link-help"
+                        value={editing.websiteUrl || ''} onChange={e => setEditing({...editing, websiteUrl:e.target.value})} />
+                      <small id="partner-link-help">Clicking the logo opens this page in a new tab.</small>
+                    </>
+                  ) : f.type === 'icon' ? (
                     <div className="input-group">
                       <span className="input-group-text"><i className={'bi '+editing.iconClass} /></span>
                       <select id={f.key} className="form-select" value={editing.iconClass} onChange={e=>setEditing({...editing,iconClass:e.target.value})}>
@@ -194,12 +202,12 @@ export const AdminGenericCrudPage: React.FC<CrudProps> = ({ title, endpoint, fie
                     <>
                       <select id={f.key} required={f.required} className="form-select" value={editing[f.key] ?? ''} onChange={(e) => setEditing({ ...editing, [f.key]: e.target.value ? Number(e.target.value) : null })}>
                         <option value="">Choose an image</option>
-                        {mediaItems.map((media: any) => <option key={media.id} value={media.id}>{media.originalFilename}</option>)}
+                        {mediaItems.filter(media => f.key !== 'logoId' || (!media.placeholder && media.mimeType?.startsWith('image/'))).map((media: any) => <option key={media.id} value={media.id}>{media.originalFilename}</option>)}
                       </select>
                       <ImageUpload label={f.label} portrait={f.key === 'photoId'}
                         onSelect={asset => setEditing({ ...editing, [f.key]: asset.id })} />
                       {editing[f.key] && mediaItems.find((media: any) => media.id === editing[f.key])?.publicUrl && (
-                        f.key === 'photoId' ? <div style={{ width: 80 }}><Portrait src={mediaItems.find((m: any) => m.id === editing[f.key])?.publicUrl} alt="Selected portrait" /></div> : <MediaImage sizes="96px" src={mediaItems.find((media: any) => media.id === editing[f.key]).publicUrl} alt="Selected preview" className="mt-2 rounded" style={{ width: 96, height: 64, objectFit: 'cover' }} />
+                        f.key === 'photoId' ? <div style={{ width: 80 }}><Portrait src={mediaItems.find((m: any) => m.id === editing[f.key])?.publicUrl} alt="Selected portrait" /></div> : <MediaImage sizes="96px" src={mediaItems.find((media: any) => media.id === editing[f.key]).publicUrl} alt="Selected preview" className="mt-2 rounded" style={{ width: 96, height: 64, objectFit: f.key === 'logoId' ? 'contain' : 'cover' }} />
                       )}
                     </>
                   ) : f.type === 'select' ? (

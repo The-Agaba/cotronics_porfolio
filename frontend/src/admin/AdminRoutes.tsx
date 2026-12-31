@@ -105,6 +105,23 @@ export default function AdminRoutes() {
             />
           }
         />
+        <Route path="partners" element={
+          <AdminRoleGate roles={['SUPER_ADMIN','EDITOR']}>
+            <AdminGenericCrudPage
+              title="Partners"
+              endpoint="/api/admin/content/partners"
+              paginated={false}
+              defaultItem={{ visible: true, sortOrder: 4 }}
+              fields={[
+                { key: 'name', label: 'Partner name', required: true },
+                { key: 'websiteUrl', label: 'Website or social link', type: 'url', required: true },
+                { key: 'logoId', label: 'Partner logo', type: 'media', required: true },
+                { key: 'sortOrder', label: 'Display order', type: 'number', required: true },
+                { key: 'visible', label: 'Visible on website', type: 'select', options: ['true','false'] },
+              ]}
+            />
+          </AdminRoleGate>
+        } />
         <Route
           path="testimonials"
           element={

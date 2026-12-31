@@ -32,6 +32,7 @@ public class AdminContentController {
     private final TeamMemberRepository teamRepo;
     private final TestimonialRepository testimonialRepo;
     private final PartnerRepository partnerRepo;
+    private final MediaAssetRepository mediaRepo;
     private final StatisticItemRepository statRepo;
     private final FaqItemRepository faqRepo;
     private final BlogCategoryRepository blogCatRepo;
@@ -47,7 +48,7 @@ public class AdminContentController {
     public AdminContentController(ServiceItemRepository serviceRepo, PortfolioCategoryRepository portfolioCatRepo,
                                   PortfolioItemRepository portfolioRepo, PortfolioService portfolioService, PricingPlanRepository pricingRepo,
                                   TeamMemberRepository teamRepo, TestimonialRepository testimonialRepo,
-                                  PartnerRepository partnerRepo, StatisticItemRepository statRepo,
+                                  PartnerRepository partnerRepo, MediaAssetRepository mediaRepo, StatisticItemRepository statRepo,
                                   FaqItemRepository faqRepo, BlogCategoryRepository blogCatRepo,
                                   BlogPostRepository blogPostRepo, BlogCommentRepository blogCommentRepo,
                                   tz.co.cotronics.newsletter.NewsletterService newsletters,
@@ -61,6 +62,7 @@ public class AdminContentController {
         this.teamRepo = teamRepo;
         this.testimonialRepo = testimonialRepo;
         this.partnerRepo = partnerRepo;
+        this.mediaRepo = mediaRepo;
         this.statRepo = statRepo;
         this.faqRepo = faqRepo;
         this.blogCatRepo = blogCatRepo;
@@ -222,11 +224,24 @@ public class AdminContentController {
 
     // --- Partners & Statistics ---
     @GetMapping("/partners")
-    public List<Partner> listPartners() { return partnerRepo.findAllByOrderBySortOrderAsc(); }
+    public List<Partner> listPartners(@RequestParam(defaultValue = "") String q) {
+        String query = q.strip().toLowerCase(java.util.Locale.ROOT);
+        return partnerRepo.findAllByOrderBySortOrderAsc().stream()
+            .filter(p -> p.getName().toLowerCase(java.util.Locale.ROOT).contains(query)).toList();
+    }
 
     @PostMapping("/partners")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','EDITOR')")
     public Partner savePartner(@RequestBody Partner req) {
+        if (req.getName() == null || req.getName().isBlank() || req.getName().length() > 160)
+            throw new IllegalArgumentException("Enter a partner name of up to 160 characters.");
+        req.setName(req.getName().strip());
+        String url = tz.co.cotronics.portfolio.WebsitePreview.website(req.getWebsiteUrl()).toString();
+        if (url.length() > 300) throw new IllegalArgumentException("Use a link of up to 300 characters.");
+        req.setWebsiteUrl(url);
+        if (req.getLogoId() == null || mediaRepo.findByIdAndDeletedAtIsNull(req.getLogoId())
+                .filter(m -> !m.isPortrait() && !m.isPlaceholder() && m.getMimeType().startsWith("image/")).isEmpty())
+            throw new IllegalArgumentException("Choose or upload a partner logo.");
         Partner saved = partnerRepo.save(req);
         auditService.log("SAVE", "Partner", String.valueOf(saved.getId()), "{}");
         return saved;

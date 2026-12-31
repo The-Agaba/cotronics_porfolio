@@ -537,4 +537,26 @@ class CotronicsApiIntegrationTest {
             .andExpect(jsonPath("$.partners[2].websiteUrl").value("https://www.instagram.com/fikago.tz/"))
             .andExpect(jsonPath("$.partners[2].logoUrl").value("/api/public/media/seed/partners/fikago-logo.png"));
     }
+
+    @Test
+    @WithMockUser(roles = "EDITOR")
+    @org.springframework.transaction.annotation.Transactional
+    void partnersRequireAWorkingLinkFormatOnCreateAndEdit() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String endpoint = "/api/admin/content/partners";
+        var logoId = db.queryForObject("select logo_id from partners where name='FikaGo'", Long.class);
+        var partner = mapper.createObjectNode().put("name","Partner example").put("logoId",logoId);
+        for (String invalid : java.util.List.of("", "#", "javascript:void(0)", "example.org")) {
+            partner.put("websiteUrl",invalid);
+            mockMvc.perform(post(endpoint).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(partner.toString()))
+                .andExpect(status().isBadRequest());
+        }
+        partner.put("websiteUrl","https://example.org/");
+        var result = mockMvc.perform(post(endpoint).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(partner.toString()))
+            .andExpect(status().isOk()).andReturn();
+        partner.put("id", mapper.readTree(result.getResponse().getContentAsByteArray()).get("id").asLong());
+        partner.remove("websiteUrl");
+        mockMvc.perform(post(endpoint).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(partner.toString()))
+            .andExpect(status().isBadRequest());
+    }
 }
