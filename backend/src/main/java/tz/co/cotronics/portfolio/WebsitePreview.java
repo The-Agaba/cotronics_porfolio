@@ -132,6 +132,21 @@ public class WebsitePreview {
             public void text(String text) {}
             public void closeTag(String name) {}
             public void openTag(String name, List<String> attrs) {
+                if ("img".equals(name)) {
+                    String src = "";
+                    boolean featured = false;
+                    for (int i = 0; i + 1 < attrs.size(); i += 2) {
+                        String value = attrs.get(i + 1);
+                        switch (attrs.get(i)) {
+                            case "src" -> src = value.trim();
+                            case "id", "class" -> featured |= value.toLowerCase(Locale.ROOT)
+                                .matches(".*(?:hero|banner|cover|featured).*");
+                            case "width" -> featured |= value.matches("(?:[6-9][0-9]{2}|[1-9][0-9]{3})");
+                        }
+                    }
+                    if (featured && !src.isBlank() && src.length() <= 2048) hints.putIfAbsent("featured-image", src);
+                    return;
+                }
                 if (!"meta".equals(name) && !"link".equals(name)) return;
                 String key = "", value = "";
                 for (int i = 0; i + 1 < attrs.size(); i += 2) {
@@ -143,7 +158,7 @@ public class WebsitePreview {
                 if (!value.isEmpty() && value.length() <= 2048) hints.putIfAbsent(key, value);
             }
         });
-        for (String key : List.of("og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src", "image_src")) {
+        for (String key : List.of("og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src", "image_src", "featured-image")) {
             if (!hints.containsKey(key)) continue;
             try {
                 URI url = publicLink(page.resolve(hints.get(key)));

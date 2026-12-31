@@ -1,3 +1,4 @@
+import { ImageUpload } from './ImageUpload';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
@@ -46,9 +47,8 @@ export function PortfolioFields({ value, onChange, media }: Props) {
           <input type="url" inputMode="url" id="project-url" required maxLength={500} className="form-control"
             placeholder="https://example.com" value={value.liveUrl || ''} autoCapitalize="off" spellCheck={false}
             onChange={e => onChange({ ...value, liveUrl: e.target.value, previewImageUrl: null })} />
-          <small>The site’s sharing image is fetched on save. If it is missing or shows the wrong content, choose your own landing page screenshot.</small>
-          <label className="d-block mt-2"><input type="checkbox" className="form-check-input me-2" checked={!!value.useScreenshot}
-            onChange={e=>onChange({...value,useScreenshot:e.target.checked})}/>Use my screenshot as the website preview</label>
+          <small>Saving automatically looks for a sharing image or featured banner.</small>
+          {value.previewImageUrl && <FramedImage src={value.previewImageUrl} alt="Website preview" preserveImage />}
         </div>
       )}
       <div className="row g-3">
@@ -60,21 +60,20 @@ export function PortfolioFields({ value, onChange, media }: Props) {
             {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
-        <div className="col-md-6">
-          <label className="form-label" htmlFor="project-cover">{website ? value.useScreenshot ? 'Landing page screenshot *' : 'Backup cover (optional)' : 'Product image *'}</label>
+        {!website && <div className="col-md-6">
+          <label className="form-label" htmlFor="project-cover">Product image *</label>
           {media.length >= 100 && <input type="search" className="form-control mb-2" placeholder="Search all images"
             aria-label="Search all images" value={query} onChange={e => setQuery(e.target.value)} />}
-          <select id="project-cover" required={!website||!!value.useScreenshot} className="form-select" value={value.mediaId || ''}
+          <select id="project-cover" required className="form-select" value={value.mediaId || ''}
             onChange={e => onChange({ ...value, mediaId: Number(e.target.value) || null })}>
-            <option value="">{website ? 'No backup cover' : 'Choose from media library'}</option>
+            <option value="">Choose from media library</option>
             {value.mediaId && !options.some(m => m.id === value.mediaId) &&
               <option value={value.mediaId}>{selected?.originalFilename || 'Current cover'}</option>}
             {options.map(m => <option key={m.id} value={m.id}>{m.originalFilename}</option>)}
           </select>
-          {(selected || (website && value.previewImageUrl)) &&
-            <FramedImage src={website && !value.useScreenshot ? value.previewImageUrl : selected?.publicUrl}
-              fallback={selected?.publicUrl} alt="Preview of project cover" preserveImage />}
-        </div>
+          <ImageUpload label="product image" onSelect={asset => { setQuery(''); onChange({...value, mediaId:asset.id}); }} />
+          {selected && <FramedImage src={selected.publicUrl} alt="Preview of project cover" preserveImage />}
+        </div>}
       </div>
     </div>
   );

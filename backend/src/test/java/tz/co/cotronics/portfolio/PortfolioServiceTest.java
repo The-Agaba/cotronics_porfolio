@@ -30,6 +30,9 @@ class PortfolioServiceTest {
                 """));
         assertNull(WebsitePreview.parseImage(link, "<meta property='og:image' content='javascript:void(0)'>"));
         assertNull(WebsitePreview.parseImage(link, "<html></html>"));
+        assertEquals(URI.create("https://www.example.org/main.webp"),
+            WebsitePreview.parseImage(link, "<img src='/logo.png'><img class='hero-image' src='/main.webp'>"));
+        assertNull(WebsitePreview.parseImage(link, "<img width='1200' src='http://localhost/private'>"));
     }
 
     @Test void excludesInvalidLinksAndInternalDestinations() throws Exception {

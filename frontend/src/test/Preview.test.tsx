@@ -77,7 +77,8 @@ describe('Project previews', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
     fireEvent.click(screen.getByLabelText('Website'));
     expect(screen.getByLabelText(/Website address/)).toBeRequired();
-    expect(screen.getByLabelText(/Backup cover/)).not.toBeRequired();
+    expect(screen.queryByLabelText(/Backup cover|Product image|screenshot/i)).toBeNull();
+    expect(screen.queryByRole('button', {name:/Upload/})).toBeNull();
     fireEvent.click(screen.getByLabelText('Product'));
     expect(screen.getByLabelText(/Product image/)).toBeRequired();
   });
